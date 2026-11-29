@@ -6,13 +6,11 @@
 
 ## 内容主线
 
-> MyBatis 基础 → 进阶 → 注解 → 动态SQL → 多表/关联 → 缓存 → MyBatis-Plus → Spring IoC → AOP → 整合MyBatis → MVC → SSM → Spring AI
-
-下面按这条主线（实际内容 + Java 包名）归类，逐个写明每个文件的类型与内容。
+> 基础 → 注解 → 进阶 → 动态SQL → 多表/关联 → 缓存 → MyBatis-Plus → Spring IoC → AOP → 整合MyBatis → MVC → SSM → Spring AI
 
 ---
 
-## 一、课程文档与评分
+## 第零章、课程文档与评分
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -24,7 +22,7 @@
 
 ---
 
-## 二、MyBatis 基础（组件 / CRUD / 主键回填 / 事务）
+## 第一章、MyBatis 基础（组件 / CRUD / 主键回填 / 事务）
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -33,44 +31,44 @@
 | 41 | UserMapper (2).java | 代码 | `com.chapter01`，用户 Mapper 接口，继承 BaseUserMapper<br>比 40 多：findById(id)、findByUsernameLike(username)（`${}` 演示注入）<br>比 40 少：login 方法 |
 | 47 | UserMapperTest (1)a.java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
 | 48 | UserMapperTest (1)b.java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
-| 49 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 50 进阶不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
 | 54 | UserMapper (1).xml | 映射 | `com.chapter01.UserMapper`，基础 CRUD 映射（与 53 同名但语句完全不重叠）<br>语句：findAllByxml、findById、findByNameAndPass、findByUsernameXML、addUserxml、addUser、updateUser、deleteUser、selectById、insert、update、deleteById、selectAll |
 
 ---
 
-## 三、MyBatis 进阶（resultMap / Vo / 日志）
+## 第二章、MyBatis 注解开发（@Select / @Insert / @Update / @Delete）
+
+| 编号 | 文件 | 类型 | 内容 |
+|------|------|------|------|
+| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 映射器与注解开发<br>注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
+| 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解 CRUD<br>注解开发概述、环境准备、@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
+| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike（全用注解写 SQL） |
+| 49 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第二章注解，与 50 进阶不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
+
+---
+
+## 第三章、MyBatis 进阶（resultMap / Vo / 日志）
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 08 | mybatis02 MyBatis进阶.html | 讲义 | resultType 自动映射、resultMap 自定义映射<br>Vo 类封装、多参数传递、日志进阶、`#{}` vs `${}`、XML vs 注解差异 |
 | 19 | 第2节 Mybatis的日志的使用_详细版.html | 实验 | 日志框架集成与配置、Junit 单元测试、ApiFox 接口测试、AI 辅助测试 |
 | 40 | UserMapper (1).java | 代码 | `com.chapter02`，用户 Mapper 接口，继承 BaseUserMapper<br>方法：findAll、login(username, password)（按用户名+密码查，演示日志参数输出） |
-| 50 | UserMapperAnnotationTest(1).java | 代码 | `com.chapter02`，注解 + resultType/Vo 测试（第二章进阶，与 49 基础不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testFindAllByResultType（resultType 查所有）/ testFindAllByVo（Vo 类封装） |
+| 50 | UserMapperAnnotationTest(1).java | 代码 | `com.chapter02`，注解 + resultType/Vo 测试（第三章进阶，与 49 注解不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testFindAllByResultType（resultType 查所有）/ testFindAllByVo（Vo 类封装） |
 
 ---
 
-## 四、MyBatis 注解开发（@Select / @Insert / @Update / @Delete）
-
-| 编号 | 文件 | 类型 | 内容 |
-|------|------|------|------|
-| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
-| 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解开发概述、环境准备<br>@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
-| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike<br>全用注解写 SQL |
-
----
-
-## 五、动态 SQL + ResultMap
+## 第四章、动态 SQL + ResultMap
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 09 | mybatis03 动态SQL与ResultMap.html | 讲义 | 动态 SQL 6 大标签：if / where / set / choose / foreach / trim<br>ResultMap 注解方式 |
 | 39 | UserMapper.java | 代码 | `com.chapter03`，用户 Mapper 接口<br>ResultMap 四种方式：匿名注解 / 命名注解 / 引用注解 / 引用 XML<br>动态 SQL：注解 `<script>` + XML 方式 |
-| 46 | UserMapperTest.java | 代码 | `com.chapter03`，ResultMap + 动态 SQL 测试（第三章高级，与 47/48 基础 CRUD 完全不同）<br>ResultMap：testAnnoAnonymousResultMap / testAnnoNamedResultMap / testAnnoRefAnnoResultMap / testAnnoRefXmlResultMap<br>动态 SQL：testDynamicIfWhere / testDynamicSet / testDynamicChoose / testDynamicForeachIn / testDynamicForeachBatchInsert / testDynamicTrim |
+| 46 | UserMapperTest.java | 代码 | `com.chapter03`，ResultMap + 动态 SQL 测试（第四章动态SQL，与 47/48 基础 CRUD 完全不同）<br>ResultMap：testAnnoAnonymousResultMap / testAnnoNamedResultMap / testAnnoRefAnnoResultMap / testAnnoRefXmlResultMap<br>动态 SQL：testDynamicIfWhere / testDynamicSet / testDynamicChoose / testDynamicForeachIn / testDynamicForeachBatchInsert / testDynamicTrim |
 | 53 | UserMapper.xml | 映射 | `com.chapter03.UserMapper`，最全版映射（与 54 同名但语句完全不重叠，53 是动态 SQL、54 是基础 CRUD）<br>resultMap：userResultMap<br>动态 SQL：findUsersByCondition(if/where)、updateUserSelective(set)、findUserPriority(choose)、findByIds(foreach)、batchInsert(foreach)、findUsersByTrim(trim)<br>sql 片段：userColumns、commonWhereCondition；findUsersWithInclude(include) |
 
 ---
 
-## 六、多表查询与关联映射
+## 第五章、多表查询与关联映射
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -89,7 +87,7 @@
 
 ---
 
-## 七、MyBatis 缓存机制
+## 第六章、MyBatis 缓存机制
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -102,7 +100,7 @@
 
 ---
 
-## 八、MyBatis-Plus
+## 第七章、MyBatis-Plus
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -120,32 +118,32 @@
 
 ---
 
-## 九、Spring IoC
+## 第八章、Spring IoC
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 13 | springioc Spring IoC与依赖注入.html | 讲义 | IoC/DI 解决的问题、XML 七种注入、注解装配、Bean 作用域、Bean 生命周期、注解速查表 |
 
-## 十、Spring AOP
+## 第九章、Spring AOP
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 14 | springaop Spring AOP面向切面编程.html | 讲义 | 为什么需要 AOP、核心概念、五种通知<br>execution 切点、注解/XML 实现、JDK 代理 vs CGLIB |
 
-## 十一、Spring 整合 MyBatis
+## 第十章、Spring 整合 MyBatis
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 15 | springdao Spring整合MyBatis.html | 讲义 | 整合四件套、XML/全注解整合、Mapper 代理原理、声明式事务、回滚实测 |
 | 64 | Spring.rar | 压缩包 | Spring 源码包<br>含 IoC（Car/Person/Wheel）、Aop（Annotation/XML 切面）、dao（Annotation/XML 整合）三模块 |
 
-## 十二、Spring MVC
+## 第十一章、Spring MVC
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 16 | springmvc SpringMVC.html | 讲义 | 执行流程、Controller 两种写法、中文乱码、静态资源、文件清单 |
 
-## 十三、SSM 三层整合
+## 第十二章、SSM 三层整合
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -155,7 +153,7 @@
 
 ---
 
-## 十四、Spring AI + Vue3 聊天助手
+## 第十三章、Spring AI + Vue3 聊天助手
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -164,7 +162,7 @@
 
 ---
 
-## 十五、公共配置与工具
+## 第十四章、公共配置与工具
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
