@@ -1,6 +1,6 @@
 # 《JAVA框架技术（一）》课程资料
 
-本仓库收录《JAVA框架技术（一）》课程的全部资料，共 **71 个文件**，按 `01–71` 编号归档。
+本仓库收录《JAVA框架技术（一）》课程的全部资料，共 **68 个文件**，按 `01–68` 编号归档。
 
 内容覆盖：MyBatis（含缓存、关联映射、动态 SQL）、MyBatis-Plus、Spring（IoC / AOP / MVC）、SSM 三层整合、Spring AI 聊天助手。
 
@@ -14,10 +14,10 @@
 | 07–17 | HTML 讲义（mybatis + spring / ssm 系列） | 11 |
 | 18–33 | HTML 详细版实验与专项实验 | 16 |
 | 34–51 | Java 源码 | 18 |
-| 52–63 | XML 配置 | 12 |
-| 64–67 | SQL / properties / md | 4 |
-| 68–71 | 压缩包 | 4 |
-|  | **合计** | **71** |
+| 52–60 | XML 配置 | 9 |
+| 61–64 | SQL / properties / md | 4 |
+| 65–68 | 压缩包 | 4 |
+|  | **合计** | **68** |
 
 ---
 
@@ -124,7 +124,7 @@
 
 ---
 
-## 五、XML 配置（52–63）
+## 五、XML 配置（52–60）
 
 **Mapper 映射文件**
 
@@ -132,45 +132,42 @@
 |------|------|------|
 | 52 | Chapter05DeptMapper (1).xml | 一对多 collection + one2manyByXml |
 | 53 | Chapter05EmpMapper.xml | 多对一 association + 多对多 collection（one2one/many2one/many2many） |
-| 54 | UserMapper (1).xml | chapter01 基础 CRUD |
-| 55 | UserMapper (2).xml | chapter03：resultMap + 动态 SQL + sql 片段 |
-| 56 | UserMapper (3).xml | chapter03 动态 SQL（少 sql 片段） |
-| 57 | UserMapper (4).xml | chapter03 动态 SQL（另一版） |
-| 58 | UserMapper (5).xml | chapter01 XML + 注解混合 CRUD |
+| 54 | UserMapper (2).xml | chapter03 最全版：resultMap + 6 大动态 SQL + sql 片段 + include |
+| 55 | UserMapper (5).xml | chapter01 加量版：基础 CRUD + 多条件/按名查询 + 主键回填 |
 
 **MyBatis 配置**
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
-| 59 | mybatis-config (1).xml | 主配置（db.properties、LOG4J、驼峰、注册 Mapper） |
-| 60 | mybatis-config-annotation.xml | 注解方式主配置 |
-| 61 | mybatis-plus-config.xml | MP 配置（关闭二级缓存） |
+| 56 | mybatis-config (1).xml | 主配置（db.properties、LOG4J、驼峰、注册 Mapper） |
+| 57 | mybatis-config-annotation.xml | 注解方式主配置 |
+| 58 | mybatis-plus-config.xml | MP 配置（关闭二级缓存） |
 
 **Maven 配置**
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
-| 62 | pom-SSM整合版.xml | SSM 整合版：Spring 4.3.30 + MyBatis 3.5.13 + mybatis-spring + druid + HikariCP |
-| 63 | pom-MyBatis-Plus版.xml | MP 独立版：MyBatis 3.5.15 + mybatis-plus-extension + junit-vintage-engine |
+| 59 | pom-SSM整合版.xml | SSM 整合版：Spring 4.3.30 + MyBatis 3.5.13 + mybatis-spring + druid + HikariCP |
+| 60 | pom-MyBatis-Plus版.xml | MP 独立版：MyBatis 3.5.15 + mybatis-plus-extension + junit-vintage-engine |
 
 ---
 
-## 六、SQL / properties / md（64–67）
+## 六、SQL / properties / md（61–64）
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
-| 64 | User_db.sql | user 表建表 + 10 条测试数据 |
-| 65 | db.properties | 数据库连接（localhost:3306/test，root） |
-| 66 | log4j-log4j.properties | Log4j 配置（org.mybatis，适配新版 MyBatis） |
-| 67 | mybatis06知识点.md | 缓存机制知识点笔记 |
+| 61 | User_db.sql | user 表建表 + 10 条测试数据 |
+| 62 | db.properties | 数据库连接（localhost:3306/test，root） |
+| 63 | log4j-log4j.properties | Log4j 配置（org.mybatis，适配新版 MyBatis） |
+| 64 | mybatis06知识点.md | 缓存机制知识点笔记 |
 
 ---
 
-## 七、压缩包（68–71）
+## 七、压缩包（65–68）
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
-| 68 | Spring.rar | Spring 源码包（IoC / AOP / 整合 MyBatis） |
-| 69 | chapter05.rar | 第 05 章源码包（mapper 配置 + 接口 + 测试） |
-| 70 | AIAssistant_back.rar | Spring Boot AI 助手后端项目 |
-| 71 | SpringSpringMVCMybatis (1).rar | SSM 三层整合项目完整包（含 target 编译产物 + git + 文档，40 MB） |
+| 65 | Spring.rar | Spring 源码包（IoC / AOP / 整合 MyBatis） |
+| 66 | chapter05.rar | 第 05 章源码包（mapper 配置 + 接口 + 测试） |
+| 67 | AIAssistant_back.rar | Spring Boot AI 助手后端项目 |
+| 68 | SpringSpringMVCMybatis (1).rar | SSM 三层整合项目完整包（含 target 编译产物 + git + 文档，40 MB） |
