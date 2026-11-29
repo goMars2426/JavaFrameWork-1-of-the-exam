@@ -6,7 +6,7 @@
 
 ## 内容主线
 
-> MyBatis 基础（含注解）→ 进阶 → 动态SQL → 多表/关联 → 缓存 → MyBatis-Plus → Spring IoC → AOP → 整合MyBatis → MVC → SSM → Spring AI
+> MyBatis 基础 → 进阶 → 注解 → 动态SQL → 多表/关联 → 缓存 → MyBatis-Plus → Spring IoC → AOP → 整合MyBatis → MVC → SSM → Spring AI
 
 下面按这条主线（实际内容 + Java 包名）归类，逐个写明每个文件的类型与内容。
 
@@ -24,16 +24,13 @@
 
 ---
 
-## 二、MyBatis 基础（组件 / CRUD / 注解 / 主键回填 / 事务）
+## 二、MyBatis 基础（组件 / CRUD / 主键回填 / 事务）
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 07 | mybatis01 MyBatis基础入门.html | 讲义 | 核心流程"四步走"<br>四大核心对象：SqlSessionFactory / SqlSession / Executor / MappedStatement<br>mybatis-config.xml、XML 与注解 CRUD、参数绑定、主键回填、事务、Log4j、踩坑 |
 | 18 | 第1节 Mybatis的组件_详细版.html | 实验 | MyBatis 组件与环境配置<br>创建项目、配置文件、实体类与 Mapper 接口、测试类、问题排查 |
-| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 映射器与注解开发<br>注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
-| 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解 CRUD<br>注解开发概述、环境准备、@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
 | 41 | UserMapper (3).java | 代码 | `com.chapter01`，用户 Mapper 接口，继承 BaseUserMapper<br>比 40 多：findById(id)、findByUsernameLike(username)（`${}` 演示注入）<br>比 40 少：login 方法 |
-| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike（全用注解写 SQL） |
 | 47 | UserMapperTest (1).java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
 | 48 | UserMapperTest (2).java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
 | 50 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 49 进阶不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
@@ -52,7 +49,17 @@
 
 ---
 
-## 四、动态 SQL + ResultMap
+## 四、MyBatis 注解开发（@Select / @Insert / @Update / @Delete）
+
+| 编号 | 文件 | 类型 | 内容 |
+|------|------|------|------|
+| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
+| 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解开发概述、环境准备<br>@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
+| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike<br>全用注解写 SQL |
+
+---
+
+## 五、动态 SQL + ResultMap
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -63,7 +70,7 @@
 
 ---
 
-## 五、多表查询与关联映射
+## 六、多表查询与关联映射
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -82,7 +89,7 @@
 
 ---
 
-## 六、MyBatis 缓存机制
+## 七、MyBatis 缓存机制
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -95,7 +102,7 @@
 
 ---
 
-## 七、MyBatis-Plus
+## 八、MyBatis-Plus
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -113,32 +120,32 @@
 
 ---
 
-## 八、Spring IoC
+## 九、Spring IoC
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 13 | springioc Spring IoC与依赖注入.html | 讲义 | IoC/DI 解决的问题、XML 七种注入、注解装配、Bean 作用域、Bean 生命周期、注解速查表 |
 
-## 九、Spring AOP
+## 十、Spring AOP
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 14 | springaop Spring AOP面向切面编程.html | 讲义 | 为什么需要 AOP、核心概念、五种通知<br>execution 切点、注解/XML 实现、JDK 代理 vs CGLIB |
 
-## 十、Spring 整合 MyBatis
+## 十一、Spring 整合 MyBatis
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 15 | springdao Spring整合MyBatis.html | 讲义 | 整合四件套、XML/全注解整合、Mapper 代理原理、声明式事务、回滚实测 |
 | 64 | Spring.rar | 压缩包 | Spring 源码包<br>含 IoC（Car/Person/Wheel）、Aop（Annotation/XML 切面）、dao（Annotation/XML 整合）三模块 |
 
-## 十一、Spring MVC
+## 十二、Spring MVC
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 16 | springmvc SpringMVC.html | 讲义 | 执行流程、Controller 两种写法、中文乱码、静态资源、文件清单 |
 
-## 十二、SSM 三层整合
+## 十三、SSM 三层整合
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -148,7 +155,7 @@
 
 ---
 
-## 十三、Spring AI + Vue3 聊天助手
+## 十四、Spring AI + Vue3 聊天助手
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
@@ -157,7 +164,7 @@
 
 ---
 
-## 十四、公共配置与工具
+## 十五、公共配置与工具
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
