@@ -8,7 +8,7 @@
 
 > MyBatis 基础 → 进阶 → 注解 → 动态SQL → 多表/关联 → 缓存 → MyBatis-Plus → Spring IoC → AOP → 整合MyBatis → MVC → SSM → Spring AI
 
-下面按这条主线（实际内容）归类，不按原文件自带的"第几章"编号。
+下面按这条主线（实际内容 + Java 包名）归类，不按文件自带的"第几章"编号。
 
 ---
 
@@ -24,28 +24,28 @@
 
 ---
 
-## 二、MyBatis 基础（组件 / 日志 / 映射器 / CRUD）
+## 二、MyBatis 基础（组件 / CRUD / 主键回填 / 事务）
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
 | 07 | mybatis01 MyBatis基础入门.html | 讲义：核心流程、四大核心对象、XML/注解 CRUD、主键回填、事务 |
-| 18 | 第1节 Mybatis的组件_详细版.html | 实验：组件与环境配置 |
-| 19 | 第2节 Mybatis的日志的使用_详细版.html | 实验：日志、Junit、ApiFox、AI 辅助测试 |
-| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验：映射器、注解、@Param、混合开发 |
-| 40 | UserMapper (1).java | chapter02：日志使用，继承 BaseUserMapper |
-| 41 | UserMapper (3).java | chapter01：组件、基础 CRUD、`${}` 模糊查询 |
-| 46 | UserMapperTest.java | chapter01 基础 CRUD 测试 |
-| 48 | UserMapperTest (4).java | chapter01 基础 CRUD（含 destroy） |
-| 49 | UserMapperTest (5).java | chapter01 XML 与注解混合 CRUD |
-| 55 | UserMapper (5).xml | chapter01 基础 CRUD + 多条件/按名查询 + 主键回填 |
+| 18 | 第1节 Mybatis的组件_详细版.html | 实验：MyBatis 组件与环境配置 |
+| 41 | UserMapper (3).java | 组件与基础 CRUD 接口（`com.chapter01`） |
+| 46 | UserMapperTest.java | 基础 CRUD 测试（`com.chapter01`） |
+| 48 | UserMapperTest (4).java | 基础 CRUD 测试，含 destroy（`com.chapter01`） |
+| 49 | UserMapperTest (5).java | XML 与注解混合 CRUD 测试（`com.chapter01`） |
+| 55 | UserMapper (5).xml | 基础 CRUD + 多条件查询 + 主键回填（`com.chapter01`） |
 
 ---
 
-## 三、MyBatis 进阶（resultMap / Vo / 参数绑定）
+## 三、MyBatis 进阶（resultMap / Vo / 日志）
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
 | 08 | mybatis02 MyBatis进阶.html | 讲义：resultType / resultMap 自定义映射、Vo 类、多参数、`#{}` vs `${}` |
+| 19 | 第2节 Mybatis的日志的使用_详细版.html | 实验：日志框架集成、日志级别 |
+| 40 | UserMapper (1).java | 日志使用接口（`com.chapter02`） |
+| 50 | UserMapperAnnotationTest.java | resultType / Vo 查询测试（`com.chapter02`） |
 
 ---
 
@@ -53,10 +53,10 @@
 
 | 编号 | 文件 | 内容 |
 |------|------|------|
+| 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验：注解开发、@Param、XML 与注解混合 |
 | 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验：@Select/@Insert/@Update/@Delete 注解 CRUD |
-| 42 | UserMapperAnnotation.java | chapter01 注解方式 CRUD |
-| 50 | UserMapperAnnotationTest.java | chapter02 注解 + resultType/Vo |
-| 51 | UserMapperAnnotationTest (2).java | chapter01 注解 CRUD + 注册 Mapper |
+| 42 | UserMapperAnnotation.java | 注解方式 CRUD 接口（`com.chapter01`） |
+| 51 | UserMapperAnnotationTest (2).java | 注解 CRUD + 注册 Mapper 测试（`com.chapter01`） |
 
 ---
 
@@ -65,9 +65,9 @@
 | 编号 | 文件 | 内容 |
 |------|------|------|
 | 09 | mybatis03 动态SQL与ResultMap.html | 讲义：动态 SQL 6 大标签 + ResultMap 注解方式 |
-| 39 | UserMapper.java | chapter03：ResultMap 四种方式 + 动态 SQL |
-| 47 | UserMapperTest (3).java | chapter03：ResultMap + 动态 SQL 测试 |
-| 54 | UserMapper (2).xml | chapter03 最全版：resultMap + 6 大动态 SQL + sql 片段 + include |
+| 39 | UserMapper.java | ResultMap 四种方式 + 动态 SQL 接口（`com.chapter03`） |
+| 47 | UserMapperTest (3).java | ResultMap + 动态 SQL 测试（`com.chapter03`） |
+| 54 | UserMapper (2).xml | resultMap + 6 大动态 SQL + sql 片段 + include（`com.chapter03`） |
 
 ---
 
@@ -83,9 +83,9 @@
 | 34 | Dept.java | 部门实体（逻辑删除 + 一对多 emps） |
 | 35 | Emp.java | 员工实体（逻辑删除 + 多对一 dept + 多对多 skills） |
 | 36 | Skill.java | 技能实体（多对多 emps） |
-| 44 | Chapter05Test.java | 8 种映射（XML+注解）及对比 |
-| 52 | Chapter05DeptMapper (1).xml | 一对多 collection + one2manyByXml |
-| 53 | Chapter05EmpMapper.xml | 多对一 association + 多对多 collection |
+| 44 | Chapter05Test.java | 8 种映射（XML+注解）及对比（`com.chapter05`） |
+| 52 | Chapter05DeptMapper (1).xml | 一对多 collection + one2manyByXml（`com.chapter05`） |
+| 53 | Chapter05EmpMapper.xml | 多对一 association + 多对多 collection（`com.chapter05`） |
 | 66 | chapter05.rar | 第 05 章源码包（mapper 配置 + 接口 + 测试） |
 
 ---
