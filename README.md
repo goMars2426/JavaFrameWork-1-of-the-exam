@@ -40,7 +40,7 @@
 实验详细版。第 1 节（6 学时分解）：实验目标、环境配置、创建 Mybatis 项目、编写配置文件、创建实体类与 Mapper 接口、编写测试类并运行、问题排查。
 
 ### 41 UserMapper (3).java
-`com.chapter01`。用户 Mapper 接口，继承 `BaseUserMapper`（自带 findById/addUser/updateUser/deleteUser）。自己写 3 个方法：`findAll`（查所有）、`findById(id)`（按 ID 查）、`findByUsernameLike(username)`（模糊查询，用 `${}` 演示 SQL 注入风险）。
+`com.chapter01`。用户 Mapper 接口，继承 `BaseUserMapper`。比 40 多了 `findById(id)`（按 ID 查）和 `findByUsernameLike(username)`（模糊查询，用 `${}` 演示 SQL 注入）；少了 `login` 方法。
 
 ### 47 UserMapperTest (4).java
 `com.chapter01`。基础 CRUD 测试类。6 个测试方法：testFindAll、testFindById、testFindByUsernameLike、testAddUser、testUpdateUser、testDeleteUser；含 `destroy()` 清理方法（关闭 SqlSessionFactory）。
