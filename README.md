@@ -26,8 +26,11 @@
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
-| 07 | mybatis01 MyBatis基础入门.html | 讲义 | 核心流程"四步走"<br>四大核心对象：SqlSessionFactory / SqlSession / Executor / MappedStatement<br>mybatis-config.xml、XML 与注解 CRUD、参数绑定、主键回填、事务、Log4j、踩坑 |
+| 07 | mybatis01 MyBatis基础入门.html | 讲义 | 核心流程"四步走"<br>四大核心对象：SqlSessionFactory / SqlSession / Executor / MappedStatement<br>mybatis-config.xml、XML 方式实现 CRUD、注解方式实现 CRUD、参数绑定、主键回填、事务、Log4j、踩坑 |
 | 18 | 第1节 Mybatis的组件_详细版.html | 实验 | MyBatis 组件与环境配置<br>创建项目、配置文件、实体类与 Mapper 接口、测试类、问题排查 |
+| 34 | Dept.java（实体类） | 实体类 | `com.entity`，部门实体（dept 表），在 68-entity 文件夹<br>字段：deptno / dname / loc、deleted（逻辑删除）、emps（一对多 List&lt;Emp&gt;） |
+| 35 | Emp.java（实体类） | 实体类 | `com.entity`，员工实体（emp 表），在 68-entity 文件夹<br>字段：empno / ename / job / mgr / hiredate / sal / comm / deptno、deleted、dept（多对一）、skills（多对多） |
+| 36 | Skill.java（实体类） | 实体类 | `com.entity`，技能实体（skill 表），在 68-entity 文件夹<br>字段：id / name / description、emps（多对多） |
 | 39 | UserMapper (1).java | 代码 | `com.chapter01`，用户 Mapper 接口，继承 BaseUserMapper<br>比 40 多：findById(id)、findByUsernameLike(username)（`${}` 演示注入）<br>比 40 少：login 方法 |
 | 47 | UserMapperTest (1)a.java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
 | 48 | UserMapperTest (1)b.java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
@@ -77,9 +80,6 @@
 | 23 | 第2节 一对多映射_详细版.html | 实验 | collection 映射 |
 | 24 | 第3节 多对多映射_详细版.html | 实验 | 多对多映射 |
 | 31 | 专项实验 MyBatis 关联映射综合实战_详细版.html | 专项实验 | 学习目标、核心知识点、源码对照、运行结果、注意事项、小结 |
-| 34 | Dept.java | 代码 | `com.entity`，部门实体（dept 表）<br>字段：deptno / dname / loc、deleted（逻辑删除）、emps（一对多 List&lt;Emp&gt;） |
-| 35 | Emp.java | 代码 | `com.entity`，员工实体（emp 表）<br>字段：empno / ename / job / mgr / hiredate / sal / comm / deptno、deleted、dept（多对一）、skills（多对多） |
-| 36 | Skill.java | 代码 | `com.entity`，技能实体（skill 表）<br>字段：id / name / description、emps（多对多） |
 | 44 | Chapter05Test.java | 代码 | `com.chapter05`，关联映射测试，8 个测试<br>一对一/多对一/一对多/多对多，各分 XML 与注解两种方式 + testComparison |
 | 51 | Chapter05DeptMapper (1).xml | 映射 | `com.chapter05.Chapter05DeptMapper`，一对多映射<br>resultMap：deptWithEmpsMap（collection）+ one2manyByXml |
 | 52 | Chapter05EmpMapper.xml | 映射 | `com.chapter05.Chapter05EmpMapper`，多对一 + 多对多映射<br>resultMap：empWithDeptMap(association)、empWithSkillsMap(collection)<br>语句：one2oneByXml / many2oneByXml / many2manyByXml |
