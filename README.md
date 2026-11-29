@@ -34,7 +34,7 @@
 | 47 | UserMapperTest (1).java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
 | 48 | UserMapperTest (2).java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
 | 50 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 49 进阶不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
-| 54 | UserMapper (5).xml | 映射 | `com.chapter01.UserMapper`，基础 CRUD 映射（与 53 同名但语句完全不重叠）<br>语句：findAllByxml、findById、findByNameAndPass、findByUsernameXML、addUserxml、addUser、updateUser、deleteUser、selectById、insert、update、deleteById、selectAll |
+| 54 | UserMapper (1).xml | 映射 | `com.chapter01.UserMapper`，基础 CRUD 映射（与 53 同名但语句完全不重叠）<br>语句：findAllByxml、findById、findByNameAndPass、findByUsernameXML、addUserxml、addUser、updateUser、deleteUser、selectById、insert、update、deleteById、selectAll |
 
 ---
 
@@ -66,7 +66,7 @@
 | 09 | mybatis03 动态SQL与ResultMap.html | 讲义 | 动态 SQL 6 大标签：if / where / set / choose / foreach / trim<br>ResultMap 注解方式 |
 | 39 | UserMapper.java | 代码 | `com.chapter03`，用户 Mapper 接口<br>ResultMap 四种方式：匿名注解 / 命名注解 / 引用注解 / 引用 XML<br>动态 SQL：注解 `<script>` + XML 方式 |
 | 46 | UserMapperTest.java | 代码 | `com.chapter03`，ResultMap + 动态 SQL 测试（第三章高级，与 47/48 基础 CRUD 完全不同）<br>ResultMap：testAnnoAnonymousResultMap / testAnnoNamedResultMap / testAnnoRefAnnoResultMap / testAnnoRefXmlResultMap<br>动态 SQL：testDynamicIfWhere / testDynamicSet / testDynamicChoose / testDynamicForeachIn / testDynamicForeachBatchInsert / testDynamicTrim |
-| 53 | UserMapper (2).xml | 映射 | `com.chapter03.UserMapper`，最全版映射（与 54 同名但语句完全不重叠，53 是动态 SQL、54 是基础 CRUD）<br>resultMap：userResultMap<br>动态 SQL：findUsersByCondition(if/where)、updateUserSelective(set)、findUserPriority(choose)、findByIds(foreach)、batchInsert(foreach)、findUsersByTrim(trim)<br>sql 片段：userColumns、commonWhereCondition；findUsersWithInclude(include) |
+| 53 | UserMapper.xml | 映射 | `com.chapter03.UserMapper`，最全版映射（与 54 同名但语句完全不重叠，53 是动态 SQL、54 是基础 CRUD）<br>resultMap：userResultMap<br>动态 SQL：findUsersByCondition(if/where)、updateUserSelective(set)、findUserPriority(choose)、findByIds(foreach)、batchInsert(foreach)、findUsersByTrim(trim)<br>sql 片段：userColumns、commonWhereCondition；findUsersWithInclude(include) |
 
 ---
 
