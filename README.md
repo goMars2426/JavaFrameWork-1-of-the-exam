@@ -168,7 +168,7 @@
 
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
-| 55 | mybatis-config (1).xml | 配置 | MyBatis 主配置：db.properties、LOG4J、驼峰、注册 chapter01 Mapper |
+| 55 | mybatis-config.xml | 配置 | MyBatis 主配置：db.properties、LOG4J、驼峰、注册 chapter01 Mapper |
 | 56 | mybatis-config-annotation.xml | 配置 | 注解方式主配置，同 55，但注册注解 Mapper |
 | 60 | User_db.sql | 配置 | user 表建表 + 10 条测试数据（testuser1~testuser10） |
 | 61 | db.properties | 配置 | 数据库连接：jdbc:mysql://localhost:3306/test、用户名 root |
