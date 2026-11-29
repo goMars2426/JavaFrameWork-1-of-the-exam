@@ -44,7 +44,7 @@
 | 08 | mybatis02 MyBatis进阶.html | 讲义 | resultType 自动映射、resultMap 自定义映射<br>Vo 类封装、多参数传递、日志进阶、`#{}` vs `${}`、XML vs 注解差异 |
 | 19 | 第2节 Mybatis的日志的使用_详细版.html | 实验 | 日志框架集成与配置、Junit 单元测试、ApiFox 接口测试、AI 辅助测试 |
 | 40 | UserMapper (1).java | 代码 | `com.chapter02`，用户 Mapper 接口，继承 BaseUserMapper<br>方法：findAll、login(username, password)（按用户名+密码查，演示日志参数输出） |
-| 49 | UserMapperAnnotationTest (1).java | 代码 | `com.chapter02`，注解 + resultType/Vo 测试（第二章进阶，与 50 基础不同）<br>方法：testFindAllByResultType / testFindAll / testFindAllByVo / testFindById / testAddUser |
+| 49 | UserMapperAnnotationTest (1).java | 代码 | `com.chapter02`，注解 + resultType/Vo 测试（第二章进阶，与 50 基础不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testFindAllByResultType（resultType 查所有）/ testFindAllByVo（Vo 类封装） |
 
 ---
 
@@ -55,7 +55,7 @@
 | 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
 | 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解开发概述、环境准备<br>@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
 | 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike<br>全用注解写 SQL |
-| 50 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 49 进阶不同）<br>方法：testFindAll / testFindById / testAddUser / testRegisterAnnotationMapper |
+| 50 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 49 进阶不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
 
 ---
 
