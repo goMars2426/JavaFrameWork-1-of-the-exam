@@ -32,8 +32,8 @@
 | 35 | Emp.java（实体类） | 实体类 | `com.entity`，员工实体（emp 表），在 68-entity 文件夹<br>字段：empno / ename / job / mgr / hiredate / sal / comm / deptno、deleted、dept（多对一）、skills（多对多） |
 | 36 | Skill.java（实体类） | 实体类 | `com.entity`，技能实体（skill 表），在 68-entity 文件夹<br>字段：id / name / description、emps（多对多） |
 | 39 | UserMapper.java | 代码 | `com.chapter01`，用户 Mapper 接口（注解方式，对应 mybatis01 第六节），继承 BaseUserMapper<br>比 40 多：findById(id)、findByUsernameLike(username)（`${}` 演示注入）<br>比 40 少：login 方法 |
-| 47 | UserMapperTest (1)a.java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
-| 48 | UserMapperTest (1)b.java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
+| 47 | UserMapperTest (1)a.java | 代码 | `com.chapter01`（对应 mybatis01 第五/六节），基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
+| 48 | UserMapperTest (1)b.java | 代码 | `com.chapter01`（对应 mybatis01 第五/六节），XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
 | 54 | UserMapper (1).xml | 映射 | `com.chapter01.UserMapper`，基础 CRUD 映射（XML 方式，对应 mybatis01 第五节；与 53 同名但语句完全不重叠）<br>语句：findAllByxml、findById、findByNameAndPass、findByUsernameXML、addUserxml、addUser、updateUser、deleteUser、selectById、insert、update、deleteById、selectAll |
 
 ---
@@ -44,8 +44,8 @@
 |------|------|------|------|
 | 20 | 第3节 Mybatis映射器的使用与注解开发_详细版.html | 实验 | 映射器与注解开发<br>注解开发、@Param、`#{}` vs `${}` 对比、XML 与注解混合开发 |
 | 21 | 第1节 MyBatis注解基础与CRUD_详细版.html | 实验 | 注解 CRUD<br>注解开发概述、环境准备、@Select / @Insert / @Update / @Delete<br>完整案例：用户管理 CRUD |
-| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`，注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike（全用注解写 SQL） |
-| 49 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第二章注解，与 50 进阶不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
+| 42 | UserMapperAnnotation.java | 代码 | `com.chapter01`（对应 mybatis01 第六节），注解方式 CRUD 接口<br>方法：findAll / findById / addUser / updateUser / deleteUser / findByUsernameLike（全用注解写 SQL） |
+| 49 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`（对应 mybatis01 第六节），注解 CRUD 测试（第二章注解，与 50 进阶不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
 
 ---
 
@@ -55,8 +55,8 @@
 |------|------|------|------|
 | 08 | mybatis02 MyBatis进阶.html | 讲义 | resultType 自动映射、resultMap 自定义映射<br>Vo 类封装、多参数传递、日志进阶、`#{}` vs `${}`、XML vs 注解差异 |
 | 19 | 第2节 Mybatis的日志的使用_详细版.html | 实验 | 日志框架集成与配置、Junit 单元测试、ApiFox 接口测试、AI 辅助测试 |
-| 40 | UserMapper (1).java | 代码 | `com.chapter02`，用户 Mapper 接口，继承 BaseUserMapper<br>方法：findAll、login(username, password)（按用户名+密码查，演示日志参数输出） |
-| 50 | UserMapperAnnotationTest(1).java | 代码 | `com.chapter02`，注解 + resultType/Vo 测试（第三章进阶，与 49 注解不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testFindAllByResultType（resultType 查所有）/ testFindAllByVo（Vo 类封装） |
+| 40 | UserMapper (1).java | 代码 | `com.chapter02`（对应 mybatis02 第五节日志），用户 Mapper 接口，继承 BaseUserMapper<br>方法：findAll、login(username, password)（按用户名+密码查，演示日志参数输出） |
+| 50 | UserMapperAnnotationTest(1).java | 代码 | `com.chapter02`（对应 mybatis02 第一/三节），注解 + resultType/Vo 测试（第三章进阶，与 49 注解不同）<br>共有（与 49）：testFindAll / testFindById / testAddUser<br>独有：testFindAllByResultType（resultType 查所有）/ testFindAllByVo（Vo 类封装） |
 
 ---
 
@@ -65,9 +65,9 @@
 | 编号 | 文件 | 类型 | 内容 |
 |------|------|------|------|
 | 09 | mybatis03 动态SQL与ResultMap.html | 讲义 | 动态 SQL 6 大标签：if / where / set / choose / foreach / trim<br>ResultMap 注解方式 |
-| 41 | UserMapper (2).java | 代码 | `com.chapter03`，用户 Mapper 接口<br>ResultMap 四种方式：匿名注解 / 命名注解 / 引用注解 / 引用 XML<br>动态 SQL：注解 `<script>` + XML 方式 |
-| 46 | UserMapperTest.java | 代码 | `com.chapter03`，ResultMap + 动态 SQL 测试（第四章动态SQL，与 47/48 基础 CRUD 完全不同）<br>ResultMap：testAnnoAnonymousResultMap / testAnnoNamedResultMap / testAnnoRefAnnoResultMap / testAnnoRefXmlResultMap<br>动态 SQL：testDynamicIfWhere / testDynamicSet / testDynamicChoose / testDynamicForeachIn / testDynamicForeachBatchInsert / testDynamicTrim |
-| 53 | UserMapper.xml | 映射 | `com.chapter03.UserMapper`，最全版映射（与 54 同名但语句完全不重叠，53 是动态 SQL、54 是基础 CRUD）<br>resultMap：userResultMap<br>动态 SQL：findUsersByCondition(if/where)、updateUserSelective(set)、findUserPriority(choose)、findByIds(foreach)、batchInsert(foreach)、findUsersByTrim(trim)<br>sql 片段：userColumns、commonWhereCondition；findUsersWithInclude(include) |
+| 41 | UserMapper (2).java | 代码 | `com.chapter03`（对应 mybatis03 第二/四节），用户 Mapper 接口<br>ResultMap 四种方式：匿名注解 / 命名注解 / 引用注解 / 引用 XML<br>动态 SQL：注解 `<script>` + XML 方式 |
+| 46 | UserMapperTest.java | 代码 | `com.chapter03`（对应 mybatis03 第二节），ResultMap + 动态 SQL 测试（第四章动态SQL，与 47/48 基础 CRUD 完全不同）<br>ResultMap：testAnnoAnonymousResultMap / testAnnoNamedResultMap / testAnnoRefAnnoResultMap / testAnnoRefXmlResultMap<br>动态 SQL：testDynamicIfWhere / testDynamicSet / testDynamicChoose / testDynamicForeachIn / testDynamicForeachBatchInsert / testDynamicTrim |
+| 53 | UserMapper.xml | 映射 | `com.chapter03.UserMapper`（对应 mybatis03 第二节），最全版映射（与 54 同名但语句完全不重叠，53 是动态 SQL、54 是基础 CRUD）<br>resultMap：userResultMap<br>动态 SQL：findUsersByCondition(if/where)、updateUserSelective(set)、findUserPriority(choose)、findByIds(foreach)、batchInsert(foreach)、findUsersByTrim(trim)<br>sql 片段：userColumns、commonWhereCondition；findUsersWithInclude(include) |
 
 ---
 
@@ -80,9 +80,9 @@
 | 23 | 第2节 一对多映射_详细版.html | 实验 | collection 映射 |
 | 24 | 第3节 多对多映射_详细版.html | 实验 | 多对多映射 |
 | 31 | 专项实验 MyBatis 关联映射综合实战_详细版.html | 专项实验 | 学习目标、核心知识点、源码对照、运行结果、注意事项、小结 |
-| 44 | Chapter05Test.java | 代码 | `com.chapter05`，关联映射测试，8 个测试<br>一对一/多对一/一对多/多对多，各分 XML 与注解两种方式 + testComparison |
-| 51 | Chapter05DeptMapper (1).xml | 映射 | `com.chapter05.Chapter05DeptMapper`，一对多映射<br>resultMap：deptWithEmpsMap（collection）+ one2manyByXml |
-| 52 | Chapter05EmpMapper.xml | 映射 | `com.chapter05.Chapter05EmpMapper`，多对一 + 多对多映射<br>resultMap：empWithDeptMap(association)、empWithSkillsMap(collection)<br>语句：one2oneByXml / many2oneByXml / many2manyByXml |
+| 44 | Chapter05Test.java | 代码 | `com.chapter05`（对应 mybatis05），关联映射测试，8 个测试<br>一对一/多对一/一对多/多对多，各分 XML 与注解两种方式 + testComparison |
+| 51 | Chapter05DeptMapper (1).xml | 映射 | `com.chapter05.Chapter05DeptMapper`（对应 mybatis05），一对多映射<br>resultMap：deptWithEmpsMap（collection）+ one2manyByXml |
+| 52 | Chapter05EmpMapper.xml | 映射 | `com.chapter05.Chapter05EmpMapper`（对应 mybatis05），多对一 + 多对多映射<br>resultMap：empWithDeptMap(association)、empWithSkillsMap(collection)<br>语句：one2oneByXml / many2oneByXml / many2manyByXml |
 | 65 | chapter05.rar | 压缩包 | 第 05 章源码包<br>chapter05mapper（XML+配置）、chapter05Java（接口）、chapter05test（测试） |
 
 ---
@@ -109,10 +109,10 @@
 | 26 | 第2节 条件构造器与高级查询_详细版.html | 实验 | Wrapper |
 | 27 | 第3节 分页、自动填充、逻辑删除与乐观锁_详细版.html | 实验 | 分页 / 自动填充 / 逻辑删除 / 乐观锁 |
 | 33 | 专项实验 MyBatis-Plus 综合实战_详细版.html | 专项实验 | 学习目标、核心知识点、源码对照、运行结果、注意事项、小结 |
-| 37 | Student.java | 代码 | `com.chaperMybatisPlus.entity`，Student 实体<br>演示 MP 注解：@TableName / @TableId / @TableField / @TableLogic / @Version / 自动填充 |
-| 38 | StudentMapper.java | 代码 | `com.chaperMybatisPlus.mapper`，继承 `BaseMapper<Student>`，自动获得 17 个 CRUD 方法 |
-| 43 | MybatisPlusConfig.java | 代码 | `com.chaperMybatisPlus.config`，MP 插件：分页 + 防全表删改 + 乐观锁<br>含悲观锁/乐观锁详解注释 |
-| 45 | StudentTest.java | 代码 | `com.chaperMybatisPlus`，MP 测试<br>覆盖 CRUD / 批量 / Wrapper / 分页 / 自动填充 / 逻辑删除 / 乐观锁 / 字段策略 |
+| 37 | Student.java | 代码 | `com.chaperMybatisPlus.entity`（对应 mybatis07 第三节），Student 实体<br>演示 MP 注解：@TableName / @TableId / @TableField / @TableLogic / @Version / 自动填充 |
+| 38 | StudentMapper.java | 代码 | `com.chaperMybatisPlus.mapper`（对应 mybatis07 第二节），继承 `BaseMapper<Student>`，自动获得 17 个 CRUD 方法 |
+| 43 | MybatisPlusConfig.java | 代码 | `com.chaperMybatisPlus.config`（对应 mybatis07 第四/五节），MP 插件：分页 + 防全表删改 + 乐观锁<br>含悲观锁/乐观锁详解注释 |
+| 45 | StudentTest.java | 代码 | `com.chaperMybatisPlus`（对应 mybatis07 第二~六节），MP 测试<br>覆盖 CRUD / 批量 / Wrapper / 分页 / 自动填充 / 逻辑删除 / 乐观锁 / 字段策略 |
 | 57 | mybatis-plus-config.xml | 配置 | MP 配置：db.properties、LOG4J、驼峰、关闭二级缓存 |
 | 59 | pom-MyBatis-Plus版.xml | 配置 | MP 独立版 Maven 依赖<br>MyBatis 3.5.15 + mybatis-plus-extension + junit-vintage-engine |
 
