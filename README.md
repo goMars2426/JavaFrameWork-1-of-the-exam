@@ -31,8 +31,8 @@
 | 07 | mybatis01 MyBatis基础入门.html | 讲义 | 核心流程"四步走"<br>四大核心对象：SqlSessionFactory / SqlSession / Executor / MappedStatement<br>mybatis-config.xml、XML 与注解 CRUD、参数绑定、主键回填、事务、Log4j、踩坑 |
 | 18 | 第1节 Mybatis的组件_详细版.html | 实验 | MyBatis 组件与环境配置<br>创建项目、配置文件、实体类与 Mapper 接口、测试类、问题排查 |
 | 41 | UserMapper (2).java | 代码 | `com.chapter01`，用户 Mapper 接口，继承 BaseUserMapper<br>比 40 多：findById(id)、findByUsernameLike(username)（`${}` 演示注入）<br>比 40 少：login 方法 |
-| 47 | UserMapperTest (1).java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
-| 48 | UserMapperTest (2).java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
+| 47 | UserMapperTest (1)a.java | 代码 | `com.chapter01`，基础 CRUD 测试，6 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>testFindAll / testFindById / testFindByUsernameLike / testAddUser / testUpdateUser / testDeleteUser<br>含 destroy() 清理方法 |
+| 48 | UserMapperTest (1)b.java | 代码 | `com.chapter01`，XML + 注解混合测试，10 个方法（第一章基础，与 46 动态 SQL 完全不同）<br>比 47 多 4 个 XML 方式：testFindByIdByXml / testFindByUsernameByXml / testinsertByXml / testfindByNameAndPass<br>少 destroy() |
 | 49 | UserMapperAnnotationTest.java | 代码 | `com.chapter01`，注解 CRUD 测试（第一章基础，与 50 进阶不同）<br>共有（与 50）：testFindAll / testFindById / testAddUser<br>独有：testRegisterAnnotationMapper（注册注解 Mapper） |
 | 54 | UserMapper (1).xml | 映射 | `com.chapter01.UserMapper`，基础 CRUD 映射（与 53 同名但语句完全不重叠）<br>语句：findAllByxml、findById、findByNameAndPass、findByUsernameXML、addUserxml、addUser、updateUser、deleteUser、selectById、insert、update、deleteById、selectAll |
 
