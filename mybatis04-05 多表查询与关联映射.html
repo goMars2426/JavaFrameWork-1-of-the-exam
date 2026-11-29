@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mybatis04-05 · 多表查询与关联映射 - Java框架技术</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.8; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 10px; font-size: 26px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        h2 { color: #2980b9; border-left: 4px solid #3498db; padding-left: 15px; margin-top: 40px; font-size: 21px; }
+        h3 { color: #16a085; margin-top: 30px; font-size: 18px; }
+        h4 { color: #7f8c8d; margin-top: 20px; font-size: 16px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 18px 20px; border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+        pre code { font-family: 'Consolas', 'Monaco', monospace; font-size: 13.5px; }
+        code { font-family: 'Consolas', 'Monaco', monospace; background: #eef2f5; padding: 2px 6px; border-radius: 3px; color: #c0392b; font-size: 13.5px; }
+        pre code { background: transparent; padding: 0; color: inherit; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .tip { background: #d4edda; border-left: 4px solid #28a745; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .note-title { font-weight: bold; margin-bottom: 6px; }
+        .note .note-title { color: #2471a3; }
+        .warning .note-title { color: #9a7d0a; }
+        .tip .note-title { color: #1e7e34; }
+        blockquote { background: #f8f9fa; border-left: 4px solid #adb5bd; color: #495057; margin: 16px 0; padding: 10px 20px; border-radius: 0 4px 4px 0; }
+        blockquote p { margin: 4px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background: #3498db; color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        ul, ol { margin: 15px 0; padding-left: 30px; }
+        li { margin: 6px 0; }
+        .filepath { display: inline-block; background: #2c3e50; color: #7fe3a1; font-family: 'Consolas', 'Monaco', monospace; font-size: 12.5px; padding: 4px 10px; border-radius: 4px; margin: 12px 0 6px; word-break: break-all; }
+        .srcmap { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+        .srcmap ul { margin: 6px 0 0; }
+        .srcmap li { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; }
+        .badge { display: inline-block; background: #eaf3fb; color: #1a6fa8; border: 1px solid #bcd8ee; border-radius: 4px; font-size: 12px; padding: 1px 8px; margin-right: 6px; }
+        hr { border: none; border-top: 1px solid #e6e6e6; margin-top: 50px; }
+        .footer { text-align: center; color: #999; font-size: 13.5px; margin-top: 14px; }
+        /* —— 单页目录锚点 —— */
+        html { scroll-behavior: smooth; }
+        h2, h3 { scroll-margin-top: 20px; }
+        .toc { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 16px 22px; margin: 18px 0 26px; }
+        .toc-title { font-weight: bold; color: #2471a3; margin-bottom: 8px; }
+        .toc ol { columns: 2; column-gap: 36px; margin: 0; padding-left: 22px; }
+        .toc li { margin: 3px 0; break-inside: avoid; }
+        .toc a { color: #2471a3; text-decoration: none; font-size: 14px; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+<h1>mybatis04-05 · 多表查询与关联映射</h1>
+<div class="subtitle">课程代码 1960229 · Java框架技术 · 配套项目 <code>SpringSpringMVCMybatis</code>（MyBatis 3.5.15 + Spring 4.3.30）　<span class="badge">学习时长 12 学时</span><span class="badge">实测环境 JDK 21 / MySQL 5.5.62</span></div>
+<div class="tip"><div class="note-title">📦 模块说明</div><p>这两个模块同属「多表」主题，合为一页：<strong>mybatis04 讲「怎么查」</strong>（association / collection / @One / @Many 与延迟加载），<strong>mybatis05 讲「怎么选」</strong>（三种关联关系横向对照，以及 N+1 与 JOIN 的性能取舍）。</p><p>代码位于 <code>com.mybatis04.*</code>、<code>com.mybatis05.*</code>，涉及 <code>dept</code> / <code>emp</code> / <code>skill</code> / <code>emp_skill</code> 四张表（<code>sql/dept_emp.sql</code>）。文末「运行结果」为本机实跑输出。</p></div>
+<div class="toc"><div class="toc-title">🔖 本页目录</div><ol>
+<li><a href="#s1">第一部分　mybatis04 —— 多表查询 · association / collection · 延迟加载</a></li>
+<li><a href="#s2">一、多表查询分类</a></li>
+<li><a href="#s3">二、XML 方式：association（多对一 / 一对一）</a></li>
+<li><a href="#s4">三、XML 方式：collection（一对多）</a></li>
+<li><a href="#s5">四、注解方式：@One 和 @Many（N+1 查询）</a></li>
+<li><a href="#s6">五、延迟加载（Lazy Loading）</a></li>
+<li><a href="#s7">六、多表查询对比总结</a></li>
+<li><a href="#s8">七、章节要点总结</a></li>
+<li><a href="#s9">第二部分　mybatis05 —— 一对一 / 一对多 / 多对多全解 · N+1 vs JOIN</a></li>
+<li><a href="#s10">一、三种关联关系全览</a></li>
+<li><a href="#s11">二、一对一 / 多对一（Emp → Dept）</a></li>
+<li><a href="#s12">三、一对多（Dept → List&lt;Emp&gt;）</a></li>
+<li><a href="#s13">四、多对多（Emp ↔ Skill）</a></li>
+<li><a href="#s14">五、N+1 问题详解</a></li>
+<li><a href="#s15">六、章节要点总结</a></li>
+<li><a href="#s16">完整源码</a></li>
+<li><a href="#s17">注意事项与踩坑</a></li>
+<li><a href="#s18">运行结果（本机实测）</a></li>
+</ol></div>
+<h2 id="s1">第一部分　mybatis04 —— 多表查询 · association / collection · 延迟加载</h2>
+<h2 id="s2">一、多表查询分类</h2>
+<span class="badge">text</span><pre><code>一对一     ——   一个员工属于一个部门     Emp → Dept
+多对一     ——   多个员工属于同一个部门   Emp → Dept（同上，不同视角）
+一对多     ——   一个部门有多个员工       Dept → List&lt;Emp&gt;
+多对多     ——   一个员工有多个技能       Emp → List&lt;Skill&gt;（需要中间表，详见 mybatis05）</code></pre>
+<h2 id="s3">二、XML 方式：association（多对一 / 一对一）</h2>
+<h3>2.1 一次 JOIN 查询（推荐）</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="empWithDeptMap" type="com.mybatis04.entity.Emp"&gt;
+    &lt;id property="empno" column="empno"/&gt;
+    &lt;result property="ename" column="ename"/&gt;
+    &lt;!-- 多对一：association 嵌套对象映射 --&gt;
+    &lt;association property="dept" javaType="com.mybatis04.entity.Dept"&gt;
+        &lt;id property="deptno" column="deptno"/&gt;
+        &lt;result property="dname" column="dname"/&gt;
+        &lt;result property="loc" column="loc"/&gt;
+    &lt;/association&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="getEmpWithDept" resultMap="empWithDeptMap"&gt;
+    SELECT e.*, d.dname, d.loc, d.deptno
+    FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE e.empno = #{empno}
+&lt;/select&gt;</code></pre>
+<ul><li><strong>一次 LEFT JOIN</strong> 查出所有数据，性能好</li><li><code>association</code> 里的列名要和外层 <code>Emp</code> 的列名区分（同名列用 AS 别名）</li><li>【分工】一次 JOIN 写法的三种关系完整实现见 <strong>mybatis05</strong>，本模块代码以 2.2 分步查询为主</li></ul>
+<h3>2.2 嵌套 select（延迟加载）</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="empWithDeptMap2" type="com.mybatis04.entity.Emp"&gt;
+    &lt;id property="empno" column="empno"/&gt;
+    &lt;!-- 多对一：association 的 select 属性延迟加载 --&gt;
+    &lt;association property="dept" javaType="com.mybatis04.entity.Dept"
+                 select="com.mybatis04.xml.DeptMapper.findById"
+                 column="deptno"/&gt;
+&lt;/resultMap&gt;</code></pre>
+<ul><li>先查 Emp，访问 <code>.getDept()</code> 时才查 Dept（<strong>两次查询 = N+1 问题</strong>）</li><li>优点：单表查询简单；缺点：每次访问关联对象都要发 SQL</li></ul>
+<h2 id="s4">三、XML 方式：collection（一对多）</h2>
+<h3>3.1 一次 JOIN 查询</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="deptWithEmpsMap" type="com.mybatis04.entity.Dept"&gt;
+    &lt;id property="deptno" column="deptno"/&gt;
+    &lt;result property="dname" column="dname"/&gt;
+    &lt;!-- 一对多：collection 嵌套集合映射 --&gt;
+    &lt;collection property="emps" ofType="com.mybatis04.entity.Emp"&gt;
+        &lt;id property="empno" column="empno"/&gt;
+        &lt;result property="ename" column="ename"/&gt;
+    &lt;/collection&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="getDeptWithEmps" resultMap="deptWithEmpsMap"&gt;
+    SELECT d.deptno, d.dname, e.empno, e.ename
+    FROM dept d LEFT JOIN emp e ON d.deptno = e.deptno
+    WHERE d.deptno = #{deptno}
+&lt;/select&gt;</code></pre>
+<ul><li><code>ofType</code> 指定集合中元素的类型（不是 <code>javaType</code>，因为是集合！）</li><li>框架自动把相同 deptno 的多行 Emp 聚合到一个 Dept.emps 里</li></ul>
+<h3>3.2 嵌套 select（延迟加载）</h3>
+<span class="badge">xml</span><pre><code>&lt;collection property="emps" ofType="com.mybatis04.entity.Emp"
+            select="com.mybatis04.xml.EmpMapper.findByDeptno"
+            column="deptno"/&gt;</code></pre>
+<h2 id="s5">四、注解方式：@One 和 @Many（N+1 查询）</h2>
+<h3>4.1 多对一 @One</h3>
+<span class="badge">java</span><pre><code>@Select("SELECT * FROM emp WHERE empno = #{empno}")
+@Results(id = "empWithDeptAnno", value = {
+    @Result(property = "empno", column = "empno"),
+    @Result(property = "ename", column = "ename"),
+    @Result(property = "dept", column = "deptno",
+            one = @One(select = "com.mybatis04.annotation.DeptMapper.findById"))
+})
+Emp getEmpWithDeptAnno(Integer empno);</code></pre>
+<ul><li><code>@One(select = "...")</code> 指定关联查询哪个 Mapper 的哪个方法</li><li><strong>两次查询 = N+1</strong></li></ul>
+<h3>4.2 一对多 @Many</h3>
+<span class="badge">java</span><pre><code>@Select("SELECT * FROM dept WHERE deptno = #{deptno}")
+@Results({
+    @Result(property = "deptno", column = "deptno"),
+    @Result(property = "dname", column = "dname"),
+    @Result(property = "emps", column = "deptno",
+            many = @Many(select = "com.mybatis04.annotation.EmpMapper.findByDeptno"))
+})
+Dept getDeptWithEmpsAnno(Integer deptno);</code></pre>
+<h2 id="s6">五、延迟加载（Lazy Loading）</h2>
+<h3>5.1 配置</h3>
+<span class="badge">xml</span><pre><code>&lt;settings&gt;
+    &lt;setting name="lazyLoadingEnabled" value="true"/&gt;       &lt;!-- 开启延迟加载 --&gt;
+    &lt;setting name="aggressiveLazyLoading" value="false"/&gt;   &lt;!-- 不要激进加载 --&gt;
+&lt;/settings&gt;</code></pre>
+<ul><li><code>lazyLoadingEnabled=true</code>：访问关联属性时才发 SQL</li><li><code>aggressiveLazyLoading=false</code>：只加载被访问的属性（不是加载全部）</li></ul>
+<h3>5.2 适用场景</h3>
+<table><thead><tr><th>场景</th><th>建议</th></tr></thead><tbody><tr><td>知道一定会用到关联数据</td><td><strong>一次 JOIN 查询</strong>（association/collection 嵌套）</td></tr><tr><td>不确定会不会用到关联数据</td><td><strong>延迟加载</strong>（select 属性）</td></tr></tbody></table>
+<h3>5.3 日志中观察</h3>
+<ul><li>一次 JOIN：只看到 <strong>1 条</strong> SQL</li><li>延迟加载：先看到 Emp 的 SQL → 访问 <code>.getDept()</code> 时再看到 Dept 的 SQL</li></ul>
+<h3>5.4 fetchType —— 语句级局部开关</h3>
+<p>全局的 <code>lazyLoadingEnabled</code> 也可以在<strong>单个映射</strong>上被覆盖：</p>
+<span class="badge">xml</span><pre><code>&lt;!-- 全局开启延迟加载，但这条关联强制立即加载 --&gt;
+&lt;association property="dept" column="deptno" javaType="Dept"
+             select="com.mybatis04.xml.DeptMapper.findById"
+             fetchType="eager"/&gt;
+
+&lt;!-- 反之：全局关闭延迟加载，这条关联单独开启 --&gt;
+&lt;collection property="emps" ... fetchType="lazy"/&gt;</code></pre>
+<table><thead><tr><th>取值</th><th>含义</th><th>适用</th></tr></thead><tbody><tr><td><code>lazy</code>（默认跟随全局）</td><td>访问属性时才发子查询</td><td>不确定会不会用到关联数据</td></tr><tr><td><code>eager</code></td><td>主查询后立即发子查询</td><td>知道一定会用的热点关联，省去"访问才触发"的额外往返</td></tr></tbody></table>
+<p><code>@One</code>/<code>@Many</code> 注解同样支持：<code>@One(select = "...", fetchType = FetchType.EAGER)</code>。</p>
+<h2 id="s7">六、多表查询对比总结</h2>
+<table><thead><tr><th>方式</th><th>SQL 次数</th><th>性能</th><th>复杂度</th><th>适用场景</th></tr></thead><tbody><tr><td>XML association（嵌套）</td><td>1 次 JOIN</td><td>高</td><td>中</td><td>关联数据一定会用</td></tr><tr><td>XML association（select）</td><td>2 次</td><td>低（N+1）</td><td>低</td><td>可能不用关联数据</td></tr><tr><td>注解 @One/@Many</td><td>2 次</td><td>低（N+1）</td><td>低</td><td>简单场景、纯注解项目</td></tr><tr><td>XML collection（嵌套）</td><td>1 次 JOIN</td><td>高</td><td>中</td><td>一对多必用</td></tr><tr><td>XML collection（select）</td><td>2 次</td><td>低（N+1）</td><td>低</td><td>可能不用子集合</td></tr></tbody></table>
+<h2 id="s8">七、章节要点总结</h2>
+<table><thead><tr><th>#</th><th>知识点</th><th>核心</th></tr></thead><tbody><tr><td>1</td><td>association</td><td>嵌套对象（一对一/多对一），一次 JOIN vs 延迟加载</td></tr><tr><td>2</td><td>collection</td><td>嵌套集合（一对多），<code>ofType</code> 不是 <code>javaType</code></td></tr><tr><td>3</td><td>同名列 AS 别名</td><td><code>e.deptno AS emp_deptno</code> 避免歧义</td></tr><tr><td>4</td><td>注解 @One/@Many</td><td>N+1 查询，<code>column</code> 传外键给子查询</td></tr><tr><td>5</td><td>延迟加载</td><td><code>lazyLoadingEnabled=true</code> + <code>aggressiveLazyLoading=false</code></td></tr><tr><td>6</td><td>分步查询 vs JOIN</td><td>本模块 XML 用嵌套 select + 延迟加载；一次 JOIN 的三种关系对比见 mybatis05</td></tr><tr><td>7</td><td>动态 SQL</td><td>多表 SQL 中的动态条件属于 mybatis03 知识点，本模块不涉及</td></tr></tbody></table>
+<h2 id="s9">第二部分　mybatis05 —— 一对一 / 一对多 / 多对多全解 · N+1 vs JOIN</h2>
+<h2 id="s10">一、三种关联关系全览</h2>
+<h3>1.1 模型准备</h3>
+<span class="badge">text</span><pre><code>Dept (部门)  1 ──── N  Emp (员工)    N ──── M  Skill (技能)
+                                  通过 emp_skill 中间表关联</code></pre>
+<ul><li><strong>一对一</strong>：Emp → Dept（多对一视角）或 Emp 扩展表</li><li><strong>一对多</strong>：Dept → List&lt;Emp&gt;</li><li><strong>多对多</strong>：Emp ↔ Skill（需要中间表 emp_skill）</li></ul>
+<h2 id="s11">二、一对一 / 多对一（Emp → Dept）</h2>
+<h3>2.1 XML 方式 —— 一次 LEFT JOIN（推荐）</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="empWithDeptMap" type="com.mybatis05.entity.Emp"&gt;
+    &lt;id property="empno" column="empno"/&gt;
+    &lt;result property="deptno" column="emp_deptno"/&gt;   &lt;!-- ⚠️ AS 别名 --&gt;
+    &lt;association property="dept" javaType="com.mybatis05.entity.Dept"&gt;
+        &lt;id property="deptno" column="deptno"/&gt;       &lt;!-- Dept 的主键，列名不同 --&gt;
+        &lt;result property="dname" column="dname"/&gt;
+    &lt;/association&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="one2oneByXml" resultMap="empWithDeptMap"&gt;
+    SELECT e.empno, e.deptno AS emp_deptno,    &lt;!-- Emp.deptno --&gt;
+           d.deptno, d.dname                     &lt;!-- Dept.deptno --&gt;
+    FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE e.empno = #{empno}
+&lt;/select&gt;</code></pre>
+<p><strong>关键：同名列用 AS 别名区分</strong></p>
+<h3>2.2 注解方式 —— N+1 查询</h3>
+<span class="badge">java</span><pre><code>@Select("SELECT e.empno, e.deptno FROM emp e WHERE e.empno = #{empno}")
+@Results({
+    @Result(property = "dept", column = "deptno",
+            one = @One(select = "com.mybatis05.annotation.DeptMapper.findById"))
+})
+Emp one2oneByAnn(Integer empno);</code></pre>
+<p><strong>SQL 次数：1 （Emp） + 1 （Dept） = 2 次</strong></p>
+<h2 id="s12">三、一对多（Dept → List&lt;Emp&gt;）</h2>
+<h3>3.1 XML 方式 —— 一次 LEFT JOIN</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="deptWithEmpsMap" type="com.mybatis05.entity.Dept"&gt;
+    &lt;id property="deptno" column="deptno"/&gt;
+    &lt;collection property="emps" ofType="com.mybatis05.entity.Emp"&gt;
+        &lt;id property="empno" column="empno"/&gt;
+        &lt;result property="ename" column="ename"/&gt;
+        &lt;result property="deptno" column="emp_deptno"/&gt;
+    &lt;/collection&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="one2manyByXml" resultMap="deptWithEmpsMap"&gt;
+    SELECT d.deptno, e.empno, e.ename, e.deptno AS emp_deptno
+    FROM dept d LEFT JOIN emp e ON d.deptno = e.deptno
+    WHERE d.deptno = #{deptno}
+&lt;/select&gt;</code></pre>
+<p><strong>框架自动聚合</strong>：相同 deptno 的多行 Emp → 一个 <code>List&lt;Emp&gt;</code></p>
+<h3>3.2 注解方式 —— N+1 查询</h3>
+<span class="badge">java</span><pre><code>@Results({
+    @Result(property = "emps", column = "deptno",
+            many = @Many(select = "com.mybatis05.annotation.EmpMapper.selectListByDeptno"))
+})
+Dept one2manyByAnn(Integer deptno);</code></pre>
+<p><strong>SQL 次数：1 （Dept） + N （Emp，每个部门一次） = N+1 次</strong></p>
+<h2 id="s13">四、多对多（Emp ↔ Skill）</h2>
+<h3>4.1 数据库设计</h3>
+<span class="badge">text</span><pre><code>emp (员工表) ── emp_skill (中间表) ── skill (技能表)
+                   empno + skill_id</code></pre>
+<h3>4.2 XML 方式 —— 两次 LEFT JOIN + DISTINCT</h3>
+<span class="badge">xml</span><pre><code>&lt;resultMap id="empWithSkillsMap" type="com.mybatis05.entity.Emp"&gt;
+    &lt;id property="empno" column="empno"/&gt;
+    &lt;collection property="skills" ofType="com.mybatis05.entity.Skill"&gt;
+        &lt;id property="id" column="skill_id"/&gt;
+        &lt;result property="name" column="skill_name"/&gt;
+    &lt;/collection&gt;
+&lt;/resultMap&gt;
+
+&lt;select id="many2manyByXml" resultMap="empWithSkillsMap"&gt;
+    SELECT DISTINCT e.empno, s.id AS skill_id, s.name AS skill_name
+    FROM emp e
+    LEFT JOIN emp_skill es ON e.empno = es.empno
+    LEFT JOIN skill s ON es.skill_id = s.id
+    WHERE e.empno = #{empno}
+&lt;/select&gt;</code></pre>
+<ul><li><strong><code>DISTINCT</code> 去重</strong>：避免中间表导致的多行相同 Emp 数据</li><li>两次 LEFT JOIN（emp → emp_skill → skill）</li></ul>
+<h3>4.3 注解方式 —— @Many</h3>
+<span class="badge">java</span><pre><code>@Results({
+    @Result(property = "skills", column = "empno",
+            many = @Many(select = "com.mybatis05.annotation.EmpMapper.selectSkillsByEmpno"))
+})
+Emp many2manyByAnn(Integer empno);
+
+@Select("SELECT s.id, s.name FROM skill s " +
+        "INNER JOIN emp_skill es ON s.id = es.skill_id WHERE es.empno = #{empno}")
+List&lt;Skill&gt; selectSkillsByEmpno(@Param("empno") Integer empno);</code></pre>
+<h2 id="s14">五、N+1 问题详解</h2>
+<h3>5.1 什么是 N+1</h3>
+<span class="badge">text</span><pre><code>N = 主表查询的行数
+1 = 额外的关联查询
+
+查 1 个 Dept + 它的 20 个 Emp：
+  JOIN 方式：1 条 SQL
+  N+1 方式：1 条 Dept + 20 条 Emp = 21 条 SQL</code></pre>
+<h3>5.2 日志中观察</h3>
+<span class="badge">text</span><pre><code>JOIN 方式（XML association/collection 嵌套）：
+  Preparing: SELECT d.*, e.* FROM dept d LEFT JOIN emp e ON ...
+  Parameters: 20(Integer)
+  
+N+1 方式（@One/@Many 或 select 属性）：
+  Preparing: SELECT * FROM dept WHERE deptno = ?        ← 1
+  Parameters: 20(Integer)
+  Preparing: SELECT * FROM emp WHERE deptno = ?         ← 2
+  Parameters: 20(Integer)
+  ... 每次访问 .getEmps() 或 .getDept() 都要发 SQL</code></pre>
+<h3>5.3 什么时候用哪种</h3>
+<table><thead><tr><th>场景</th><th>推荐方式</th><th>原因</th></tr></thead><tbody><tr><td>批量查 + 必须用关联数据</td><td>JOIN（XML 嵌套）</td><td>性能碾压 N+1</td></tr><tr><td>单条查 + 关联数据可选</td><td>N+1（延迟加载）</td><td>代码简单，可能不触发子查询</td></tr><tr><td>纯注解项目</td><td>@One/@Many</td><td>没有 XML 可用</td></tr></tbody></table>
+<h2 id="s15">六、章节要点总结</h2>
+<table><thead><tr><th>#</th><th>知识点</th><th>核心</th></tr></thead><tbody><tr><td>1</td><td>association vs collection</td><td>association=对象，collection=集合</td></tr><tr><td>2</td><td>一对一 XML</td><td><code>&lt;association&gt;</code> 嵌套 + LEFT JOIN</td></tr><tr><td>3</td><td>一对多 XML</td><td><code>&lt;collection&gt;</code> 嵌套 + LEFT JOIN，<code>ofType</code></td></tr><tr><td>4</td><td>多对多 XML</td><td>两次 LEFT JOIN + DISTINCT + 中间表</td></tr><tr><td>5</td><td>同名列 AS 别名</td><td><code>e.deptno AS emp_deptno</code> 避免映射冲突</td></tr><tr><td>6</td><td>注解 @One / @Many</td><td><code>one=@One(select="...")</code> / <code>many=@Many(select="...")</code></td></tr><tr><td>7</td><td>N+1 问题</td><td>1 条主查询 + N 条子查询，性能差但代码简单</td></tr><tr><td>8</td><td>延迟加载配合 N+1</td><td><code>lazyLoadingEnabled=true</code> 让 N+1 按需触发</td></tr><tr><td>9</td><td>Skill 实体 + 中间表</td><td>多对多必须有中间表</td></tr></tbody></table>
+<h2 id="s16">完整源码</h2>
+<div class="note"><div class="note-title">📌 关于本节</div><p>以下为本模块源文件的<strong>完整内容</strong>（未删减、注释保留），直接从配套项目 <code>SpringSpringMVCMybatis</code> 同步，与上面的讲解逐段对应。想动手改代码时，按文件路径找到对应文件即可。</p></div>
+<h3>实体类</h3>
+<span class="filepath">src/main/java/com/mybatis04/entity/Dept.java</span><span class="badge">java</span><span class="badge">72 行</span><pre><code>package com.mybatis04.entity;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * 部门实体类（dept 表）—— mybatis04 模块独立实体
+ * &lt;p&gt;
+ * 与 emp 表是一对多关系：一个部门有多个员工，
+ * 多表查询时通过 collection 标签映射到 emps 属性。
+ */
+public class Dept implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer deptno;          // 部门编号（主键）
+    private String dname;            // 部门名称
+    private String loc;              // 部门位置
+
+    // 一对多关系：一个部门拥有多个员工（collection 映射）
+    private List&lt;Emp&gt; emps;
+
+    public Dept() {
+    }
+
+    public Dept(Integer deptno, String dname, String loc) {
+        this.deptno = deptno;
+        this.dname = dname;
+        this.loc = loc;
+    }
+
+    public Integer getDeptno() {
+        return deptno;
+    }
+
+    public void setDeptno(Integer deptno) {
+        this.deptno = deptno;
+    }
+
+    public String getDname() {
+        return dname;
+    }
+
+    public void setDname(String dname) {
+        this.dname = dname;
+    }
+
+    public String getLoc() {
+        return loc;
+    }
+
+    public void setLoc(String loc) {
+        this.loc = loc;
+    }
+
+    public List&lt;Emp&gt; getEmps() {
+        return emps;
+    }
+
+    public void setEmps(List&lt;Emp&gt; emps) {
+        this.emps = emps;
+    }
+
+    @Override
+    public String toString() {
+        return "Dept{" +
+                "deptno=" + deptno +
+                ", dname='" + dname + '\'' +
+                ", loc='" + loc + '\'' +
+                '}';
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis04/entity/Emp.java</span><span class="badge">java</span><span class="badge">128 行</span><pre><code>package com.mybatis04.entity;
+
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+ * 员工实体类（emp 表）—— mybatis04 模块独立实体
+ * &lt;p&gt;
+ * 与 dept 表是多对一关系：多个员工属于一个部门，
+ * 多表查询时通过 association 标签映射到 dept 属性。
+ */
+public class Emp implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer empno;           // 员工编号（主键）
+    private String ename;             // 员工姓名
+    private String job;               // 职位
+    private Integer mgr;              // 上级编号
+    private Date hiredate;            // 入职日期
+    private Double sal;               // 薪水
+    private Double comm;              // 佣金
+    private Integer deptno;           // 部门编号（外键）
+
+    // 多对一关系：一个员工属于一个部门（association 映射）
+    private Dept dept;
+
+    public Emp() {
+    }
+
+    public Emp(Integer empno, String ename, String job, Integer mgr,
+               Date hiredate, Double sal, Double comm, Integer deptno) {
+        this.empno = empno;
+        this.ename = ename;
+        this.job = job;
+        this.mgr = mgr;
+        this.hiredate = hiredate;
+        this.sal = sal;
+        this.comm = comm;
+        this.deptno = deptno;
+    }
+
+    public Integer getEmpno() {
+        return empno;
+    }
+
+    public void setEmpno(Integer empno) {
+        this.empno = empno;
+    }
+
+    public String getEname() {
+        return ename;
+    }
+
+    public void setEname(String ename) {
+        this.ename = ename;
+    }
+
+    public String getJob() {
+        return job;
+    }
+
+    public void setJob(String job) {
+        this.job = job;
+    }
+
+    public Integer getMgr() {
+        return mgr;
+    }
+
+    public void setMgr(Integer mgr) {
+        this.mgr = mgr;
+    }
+
+    public Date getHiredate() {
+        return hiredate;
+    }
+
+    public void setHiredate(Date hiredate) {
+        this.hiredate = hiredate;
+    }
+
+    public Double getSal() {
+        return sal;
+    }
+
+    public void setSal(Double sal) {
+        this.sal = sal;
+    }
+
+    public Double getComm() {
+        return comm;
+    }
+
+    public void setComm(Double comm) {
+        this.comm = comm;
+    }
+
+    public Integer getDeptno() {
+        return deptno;
+    }
+
+    public void setDeptno(Integer deptno) {
+        this.deptno = deptno;
+    }
+
+    public Dept getDept() {
+        return dept;
+    }
+
+    public void setDept(Dept dept) {
+        this.dept = dept;
+    }
+
+    @Override
+    public String toString() {
+        return "Emp{" +
+                "empno=" + empno +
+                ", ename='" + ename + '\'' +
+                ", job='" + job + '\'' +
+                ", mgr=" + mgr +
+                ", hiredate=" + hiredate +
+                ", sal=" + sal +
+                ", comm=" + comm +
+                ", deptno=" + deptno +
+                '}';
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis05/entity/Skill.java</span><span class="badge">java</span><span class="badge">73 行</span><pre><code>package com.mybatis05.entity;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * 技能实体类（skill 表）—— mybatis05 模块独立实体
+ * &lt;p&gt;
+ * 知识点：多对多关系。
+ * 一个员工可以拥有多项技能，一项技能也可以被多个员工拥有，
+ * 通过中间表 emp_skill（empno + skill_id）关联。
+ */
+public class Skill implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer id;              // 技能编号（主键）
+    private String name;             // 技能名称
+    private String description;      // 技能描述
+
+    // 多对多关系的另一侧：一项技能被多个员工拥有
+    private List&lt;Emp&gt; emps;
+
+    public Skill() {
+    }
+
+    public Skill(Integer id, String name, String description) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List&lt;Emp&gt; getEmps() {
+        return emps;
+    }
+
+    public void setEmps(List&lt;Emp&gt; emps) {
+        this.emps = emps;
+    }
+
+    @Override
+    public String toString() {
+        return "Skill{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                '}';
+    }
+}</code></pre>
+<h3>mybatis04｜持久层（XML 方式）</h3>
+<span class="filepath">src/main/java/com/mybatis04/xml/DeptMapper.java</span><span class="badge">java</span><span class="badge">40 行</span><pre><code>package com.mybatis04.xml;
+
+import com.mybatis04.entity.Dept;
+
+/**
+ * 部门 Mapper 接口 —— XML 方式（mybatis04：多表查询 + 延迟加载）
+ *
+ * ==========================================
+ * 【mybatis04 核心知识点】
+ * ==========================================
+ *
+ * 1. collection（一对多）的"嵌套 select"写法：
+ *    collection 的 select 属性指向另一条查询语句，
+ *    column 把主查询的外键列传给子查询
+ *
+ * 2. 延迟加载（Lazy Loading）：
+ *    mybatis-config.xml 中 lazyLoadingEnabled=true、
+ *    aggressiveLazyLoading=false 时，主查询返回后【不会】立即执行子查询，
+ *    直到代码访问 getEmps() 才发出第二条 SQL
+ *
+ * 3. 一次 JOIN 的"嵌套结果"写法见 mybatis05（三种关系对比模块）
+ * 4. 动态 SQL（if/where/foreach 等）见 mybatis03，本模块不混入
+ *
+ * 对应 XML：resources/mybatis04/xml/mapper/DeptMapper.xml
+ */
+public interface DeptMapper {
+
+    /**
+     * 根据编号查询部门
+     * 【知识点】分步查询的"子查询目标"——被 EmpMapper 的 association select 属性引用
+     */
+    Dept findById(Integer deptno);
+
+    /**
+     * 一对多：collection 嵌套 select（分步查询 + 延迟加载）
+     * 【知识点】① 主查询只查 dept 表
+     *           ② 访问 getEmps() 时才按 deptno 查 emp 表（观察日志确认）
+     */
+    Dept getDeptWithEmpsLazy(Integer deptno);
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis04/xml/EmpMapper.java</span><span class="badge">java</span><span class="badge">38 行</span><pre><code>package com.mybatis04.xml;
+
+import com.mybatis04.entity.Emp;
+
+import java.util.List;
+
+/**
+ * 员工 Mapper 接口 —— XML 方式（mybatis04：多表查询 + 延迟加载）
+ *
+ * ==========================================
+ * 【mybatis04 核心知识点】
+ * ==========================================
+ *
+ * 1. association（多对一）的"嵌套 select"写法：
+ *    association 的 select 属性指向 DeptMapper.findById，
+ *    column="deptno" 把外键传给子查询
+ *
+ * 2. 延迟加载：主查询只查 emp 表，访问 getDept() 才触发子查询
+ *
+ * 3. 一次 JOIN 的"嵌套结果"写法见 mybatis05；动态 SQL 见 mybatis03
+ *
+ * 对应 XML：resources/mybatis04/xml/mapper/EmpMapper.xml
+ */
+public interface EmpMapper {
+
+    /**
+     * 根据部门编号查询员工列表
+     * 【知识点】分步查询的"子查询目标"——被 DeptMapper 的 collection select 属性引用
+     */
+    List&lt;Emp&gt; findByDeptno(Integer deptno);
+
+    /**
+     * 多对一：association 嵌套 select（分步查询 + 延迟加载）
+     * 【知识点】① 主查询只查 emp 表
+     *           ② 访问 getDept() 时才按 deptno 查 dept 表（观察日志确认）
+     */
+    Emp getEmpWithDeptLazy(Integer empno);
+}</code></pre>
+<span class="filepath">src/main/resources/mybatis04/xml/mapper/DeptMapper.xml</span><span class="badge">xml</span><span class="badge">40 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.mybatis04.xml.DeptMapper"&gt;
+
+    &lt;!--
+      子查询目标：按编号查部门
+      被 EmpMapper.xml 中 association 的 select 属性引用
+    --&gt;
+    &lt;select id="findById" parameterType="int" resultType="com.mybatis04.entity.Dept"&gt;
+        SELECT * FROM dept WHERE deptno = #{deptno}
+    &lt;/select&gt;
+
+    &lt;!--
+      一对多：collection 嵌套 select（分步查询 + 延迟加载）
+      =====================================================
+      property="emps"  → 映射到 Dept.emps 属性
+      column="deptno"  → 把主查询的 deptno 列作为参数传给子查询
+      select="..."     → 子查询语句（EmpMapper.findByDeptno）
+      ofType="Emp"     → 集合元素类型（注意不是 javaType！）
+
+      延迟加载效果（lazyLoadingEnabled=true）：
+        ① 调用 getDeptWithEmpsLazy() → 只执行主查询 SQL
+        ② 访问 dept.getEmps()        → 才执行子查询 SQL
+    --&gt;
+    &lt;resultMap id="deptWithEmpsLazyMap" type="com.mybatis04.entity.Dept"&gt;
+        &lt;id property="deptno" column="deptno"/&gt;
+        &lt;result property="dname" column="dname"/&gt;
+        &lt;result property="loc" column="loc"/&gt;
+        &lt;collection property="emps" column="deptno" ofType="com.mybatis04.entity.Emp"
+                    select="com.mybatis04.xml.EmpMapper.findByDeptno"/&gt;
+    &lt;/resultMap&gt;
+
+    &lt;select id="getDeptWithEmpsLazy" parameterType="int" resultMap="deptWithEmpsLazyMap"&gt;
+        SELECT * FROM dept WHERE deptno = #{deptno}
+    &lt;/select&gt;
+
+&lt;/mapper&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis04/xml/mapper/EmpMapper.xml</span><span class="badge">xml</span><span class="badge">45 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.mybatis04.xml.EmpMapper"&gt;
+
+    &lt;!--
+      子查询目标：按部门编号查员工列表
+      被 DeptMapper.xml 中 collection 的 select 属性引用
+    --&gt;
+    &lt;select id="findByDeptno" parameterType="int" resultType="com.mybatis04.entity.Emp"&gt;
+        SELECT * FROM emp WHERE deptno = #{deptno}
+    &lt;/select&gt;
+
+    &lt;!--
+      多对一：association 嵌套 select（分步查询 + 延迟加载）
+      =====================================================
+      property="dept"  → 映射到 Emp.dept 属性
+      column="deptno"  → 把主查询的 deptno 列作为参数传给子查询
+      select="..."     → 子查询语句（DeptMapper.findById）
+      javaType="Dept"  → 嵌套对象类型（注意不是 ofType！）
+
+      延迟加载效果（lazyLoadingEnabled=true）：
+        ① 调用 getEmpWithDeptLazy() → 只执行主查询 SQL
+        ② 访问 emp.getDept()         → 才执行子查询 SQL
+    --&gt;
+    &lt;resultMap id="empWithDeptLazyMap" type="com.mybatis04.entity.Emp"&gt;
+        &lt;id property="empno" column="empno"/&gt;
+        &lt;result property="ename" column="ename"/&gt;
+        &lt;result property="job" column="job"/&gt;
+        &lt;result property="mgr" column="mgr"/&gt;
+        &lt;result property="hiredate" column="hiredate"/&gt;
+        &lt;result property="sal" column="sal"/&gt;
+        &lt;result property="comm" column="comm"/&gt;
+        &lt;result property="deptno" column="deptno"/&gt;
+        &lt;association property="dept" column="deptno" javaType="com.mybatis04.entity.Dept"
+                     select="com.mybatis04.xml.DeptMapper.findById"/&gt;
+    &lt;/resultMap&gt;
+
+    &lt;select id="getEmpWithDeptLazy" parameterType="int" resultMap="empWithDeptLazyMap"&gt;
+        SELECT * FROM emp WHERE empno = #{empno}
+    &lt;/select&gt;
+
+&lt;/mapper&gt;</code></pre>
+<h3>mybatis04｜持久层（注解方式）</h3>
+<span class="filepath">src/main/java/com/mybatis04/annotation/DeptMapper.java</span><span class="badge">java</span><span class="badge">26 行</span><pre><code>package com.mybatis04.annotation;
+
+import com.mybatis04.entity.Dept;
+import com.mybatis04.entity.Emp;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+public interface DeptMapper {
+
+    @Select("SELECT * FROM dept")
+    List&lt;Dept&gt; findAll();
+
+    @Select("SELECT * FROM dept WHERE deptno = #{deptno}")
+    Dept findById(Integer deptno);
+
+    @Select("SELECT * FROM dept WHERE deptno = #{deptno}")
+    @Results(id = "deptWithEmpsAnno", value = {
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "dname", column = "dname"),
+            @Result(property = "loc", column = "loc"),
+            @Result(property = "emps", column = "deptno",
+                    many = @Many(select = "com.mybatis04.annotation.EmpMapper.findByDeptno"))
+    })
+    Dept getDeptWithEmpsAnno(Integer deptno);
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis04/annotation/EmpMapper.java</span><span class="badge">java</span><span class="badge">38 行</span><pre><code>package com.mybatis04.annotation;
+
+import com.mybatis04.entity.Emp;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+public interface EmpMapper {
+
+    @Select("SELECT * FROM emp")
+    List&lt;Emp&gt; findAll();
+
+    @Select("SELECT * FROM emp WHERE empno = #{empno}")
+    Emp findById(Integer empno);
+
+    @Select("INSERT INTO emp(ename, job, mgr, hiredate, sal, comm, deptno) " +
+            "VALUES(#{ename}, #{job}, #{mgr}, #{hiredate}, #{sal}, #{comm}, #{deptno})")
+    @Options(useGeneratedKeys = true, keyProperty = "empno")
+    int addEmp(Emp emp);
+
+    @Select("SELECT * FROM emp WHERE empno = #{empno}")
+    @Results(id = "empWithDeptAnno", value = {
+            @Result(property = "empno", column = "empno"),
+            @Result(property = "ename", column = "ename"),
+            @Result(property = "job", column = "job"),
+            @Result(property = "mgr", column = "mgr"),
+            @Result(property = "hiredate", column = "hiredate"),
+            @Result(property = "sal", column = "sal"),
+            @Result(property = "comm", column = "comm"),
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "dept", column = "deptno",
+                    one = @One(select = "com.mybatis04.annotation.DeptMapper.findById"))
+    })
+    Emp getEmpWithDeptAnno(Integer empno);
+
+    @Select("SELECT * FROM emp WHERE deptno = #{deptno}")
+    List&lt;Emp&gt; findByDeptno(Integer deptno);
+}</code></pre>
+<h3>mybatis05｜持久层（XML 方式）</h3>
+<span class="filepath">src/main/java/com/mybatis05/xml/DeptMapper.java</span><span class="badge">java</span><span class="badge">12 行</span><pre><code>package com.mybatis05.xml;
+
+import com.mybatis05.entity.Dept;
+import com.mybatis05.entity.Emp;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+public interface DeptMapper {
+
+    Dept one2manyByXml(Integer deptno);
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis05/xml/EmpMapper.java</span><span class="badge">java</span><span class="badge">15 行</span><pre><code>package com.mybatis05.xml;
+
+import com.mybatis05.entity.Emp;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+public interface EmpMapper {
+
+    Emp one2oneByXml(Integer empno);
+
+    List&lt;Emp&gt; many2oneByXml();
+
+    Emp many2manyByXml(Integer empno);
+}</code></pre>
+<span class="filepath">src/main/resources/mybatis05/xml/mapper/DeptMapper.xml</span><span class="badge">xml</span><span class="badge">34 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.mybatis05.xml.DeptMapper"&gt;
+
+    &lt;resultMap id="deptWithEmpsMap" type="com.mybatis05.entity.Dept"&gt;
+        &lt;id property="deptno" column="deptno"/&gt;
+        &lt;result property="dname" column="dname"/&gt;
+        &lt;result property="loc" column="loc"/&gt;
+        &lt;collection property="emps" ofType="com.mybatis05.entity.Emp"&gt;
+            &lt;id property="empno" column="empno"/&gt;
+            &lt;result property="ename" column="ename"/&gt;
+            &lt;result property="job" column="job"/&gt;
+            &lt;result property="mgr" column="mgr"/&gt;
+            &lt;result property="hiredate" column="hiredate"/&gt;
+            &lt;result property="sal" column="sal"/&gt;
+            &lt;result property="comm" column="comm"/&gt;
+            &lt;result property="deptno" column="emp_deptno"/&gt;
+        &lt;/collection&gt;
+    &lt;/resultMap&gt;
+
+    &lt;select id="one2manyByXml" parameterType="int" resultMap="deptWithEmpsMap"&gt;
+        SELECT d.deptno, d.dname, d.loc,
+               e.empno, e.ename, e.job, e.mgr, e.hiredate, e.sal, e.comm,
+               e.deptno AS emp_deptno
+        FROM dept d
+        LEFT JOIN emp e ON d.deptno = e.deptno
+        WHERE d.deptno = #{deptno}
+        ORDER BY e.empno
+    &lt;/select&gt;
+
+&lt;/mapper&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis05/xml/mapper/EmpMapper.xml</span><span class="badge">xml</span><span class="badge">66 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.mybatis05.xml.EmpMapper"&gt;
+
+    &lt;resultMap id="empWithDeptMap" type="com.mybatis05.entity.Emp"&gt;
+        &lt;id property="empno" column="empno"/&gt;
+        &lt;result property="ename" column="ename"/&gt;
+        &lt;result property="job" column="job"/&gt;
+        &lt;result property="mgr" column="mgr"/&gt;
+        &lt;result property="hiredate" column="hiredate"/&gt;
+        &lt;result property="sal" column="sal"/&gt;
+        &lt;result property="comm" column="comm"/&gt;
+        &lt;result property="deptno" column="emp_deptno"/&gt;
+        &lt;association property="dept" javaType="com.mybatis05.entity.Dept"&gt;
+            &lt;id property="deptno" column="deptno"/&gt;
+            &lt;result property="dname" column="dname"/&gt;
+            &lt;result property="loc" column="loc"/&gt;
+        &lt;/association&gt;
+    &lt;/resultMap&gt;
+
+    &lt;resultMap id="empWithSkillsMap" type="com.mybatis05.entity.Emp"&gt;
+        &lt;id property="empno" column="empno"/&gt;
+        &lt;result property="ename" column="ename"/&gt;
+        &lt;result property="job" column="job"/&gt;
+        &lt;result property="mgr" column="mgr"/&gt;
+        &lt;result property="hiredate" column="hiredate"/&gt;
+        &lt;result property="sal" column="sal"/&gt;
+        &lt;result property="comm" column="comm"/&gt;
+        &lt;result property="deptno" column="deptno"/&gt;
+        &lt;collection property="skills" ofType="com.mybatis05.entity.Skill"&gt;
+            &lt;id property="id" column="skill_id"/&gt;
+            &lt;result property="name" column="skill_name"/&gt;
+            &lt;result property="description" column="skill_desc"/&gt;
+        &lt;/collection&gt;
+    &lt;/resultMap&gt;
+
+    &lt;select id="one2oneByXml" parameterType="int" resultMap="empWithDeptMap"&gt;
+        SELECT e.empno, e.ename, e.job, e.sal, e.mgr, e.hiredate, e.comm,
+               e.deptno AS emp_deptno,
+               d.deptno, d.dname, d.loc
+        FROM emp e
+        LEFT JOIN dept d ON e.deptno = d.deptno
+        WHERE e.empno = #{empno}
+    &lt;/select&gt;
+
+    &lt;select id="many2oneByXml" resultMap="empWithDeptMap"&gt;
+        SELECT e.empno, e.ename, e.job, e.sal, e.mgr, e.hiredate, e.comm,
+               e.deptno AS emp_deptno,
+               d.deptno, d.dname, d.loc
+        FROM emp e
+        LEFT JOIN dept d ON e.deptno = d.deptno
+    &lt;/select&gt;
+
+    &lt;select id="many2manyByXml" parameterType="int" resultMap="empWithSkillsMap"&gt;
+        SELECT DISTINCT e.empno, e.ename, e.job, e.sal, e.deptno,
+               s.id AS skill_id, s.name AS skill_name, s.description AS skill_desc
+        FROM emp e
+        LEFT JOIN emp_skill es ON e.empno = es.empno
+        LEFT JOIN skill s ON es.skill_id = s.id
+        WHERE e.empno = #{empno}
+    &lt;/select&gt;
+
+&lt;/mapper&gt;</code></pre>
+<h3>mybatis05｜持久层（注解方式）</h3>
+<span class="filepath">src/main/java/com/mybatis05/annotation/DeptMapper.java</span><span class="badge">java</span><span class="badge">23 行</span><pre><code>package com.mybatis05.annotation;
+
+import com.mybatis05.entity.Dept;
+import com.mybatis05.entity.Emp;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+public interface DeptMapper {
+
+    @Select("SELECT * FROM dept WHERE deptno = #{deptno}")
+    Dept findById(Integer deptno);
+
+    @Select("SELECT * FROM dept WHERE deptno = #{deptno}")
+    @Results({
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "dname", column = "dname"),
+            @Result(property = "loc", column = "loc"),
+            @Result(property = "emps", column = "deptno",
+                    many = @Many(select = "com.mybatis05.annotation.EmpMapper.selectListByDeptno"))
+    })
+    Dept one2manyByAnn(Integer deptno);
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis05/annotation/EmpMapper.java</span><span class="badge">java</span><span class="badge">60 行</span><pre><code>package com.mybatis05.annotation;
+
+import com.mybatis05.entity.Emp;
+import com.mybatis05.entity.Skill;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+
+public interface EmpMapper {
+
+    @Select("SELECT e.empno, e.ename, e.job, e.sal, e.deptno, " +
+            "d.deptno AS d_deptno, d.dname, d.loc " +
+            "FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno " +
+            "WHERE e.empno = #{empno}")
+    @Results({
+            @Result(property = "empno", column = "empno"),
+            @Result(property = "ename", column = "ename"),
+            @Result(property = "job", column = "job"),
+            @Result(property = "sal", column = "sal"),
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "dept", column = "deptno",
+                    one = @One(select = "com.mybatis05.annotation.DeptMapper.findById"))
+    })
+    Emp one2oneByAnn(Integer empno);
+
+    @Select("SELECT e.empno, e.ename, e.job, e.sal, e.deptno, " +
+            "d.deptno AS d_deptno, d.dname, d.loc " +
+            "FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno")
+    @Results({
+            @Result(property = "empno", column = "empno"),
+            @Result(property = "ename", column = "ename"),
+            @Result(property = "job", column = "job"),
+            @Result(property = "sal", column = "sal"),
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "dept", column = "deptno",
+                    one = @One(select = "com.mybatis05.annotation.DeptMapper.findById"))
+    })
+    List&lt;Emp&gt; many2oneByAnn();
+
+    @Select("SELECT * FROM emp WHERE empno = #{empno}")
+    @Results({
+            @Result(property = "empno", column = "empno"),
+            @Result(property = "ename", column = "ename"),
+            @Result(property = "job", column = "job"),
+            @Result(property = "sal", column = "sal"),
+            @Result(property = "deptno", column = "deptno"),
+            @Result(property = "skills", column = "empno",
+                    many = @Many(select = "com.mybatis05.annotation.EmpMapper.selectSkillsByEmpno"))
+    })
+    Emp many2manyByAnn(Integer empno);
+
+    @Select("SELECT s.id, s.name, s.description " +
+            "FROM skill s " +
+            "INNER JOIN emp_skill es ON s.id = es.skill_id " +
+            "WHERE es.empno = #{empno}")
+    List&lt;Skill&gt; selectSkillsByEmpno(@Param("empno") Integer empno);
+
+    @Select("SELECT * FROM emp WHERE deptno = #{deptno}")
+    List&lt;Emp&gt; selectListByDeptno(@Param("deptno") Integer deptno);
+}</code></pre>
+<h3>运行入口</h3>
+<span class="filepath">src/main/java/com/mybatis04/xml/MybatisXmlDemo.java</span><span class="badge">java</span><span class="badge">59 行</span><pre><code>package com.mybatis04.xml;
+
+import com.mybatis04.entity.Dept;
+import com.mybatis04.entity.Emp;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+/**
+ * mybatis04 —— XML 方式：多表查询 association/collection + 延迟加载
+ *
+ * 【演示重点】
+ *   分步查询（嵌套 select）+ lazyLoadingEnabled=true 的延迟加载效果：
+ *   通过【观察日志】确认"什么时候发哪条 SQL"。
+ *
+ * 【对比】
+ *   一次 JOIN 的嵌套结果写法 → 见 mybatis05（三种关系对比模块）
+ */
+public class MybatisXmlDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis04/xml/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+        SqlSession session = factory.openSession();
+        DeptMapper deptMapper = session.getMapper(DeptMapper.class);
+        EmpMapper empMapper = session.getMapper(EmpMapper.class);
+
+        System.out.println("========== 1. 多对一：association 嵌套 select ==========");
+        System.out.println("&gt;&gt;&gt; 调用 getEmpWithDeptLazy(7369)，观察日志：只有主查询（查 emp 表）的 SQL");
+        Emp emp = empMapper.getEmpWithDeptLazy(7369);
+        System.out.println("&gt;&gt;&gt; 此时【只打印员工名，不访问 dept 属性】—— 日志中还没有 dept 的 SQL");
+        System.out.println("  员工: " + emp.getEname() + "  (deptno=" + emp.getDeptno() + ")");
+
+        System.out.println("\n&gt;&gt;&gt; 现在访问 emp.getDept()，观察日志：此时才发出子查询（查 dept 表）的 SQL —— 延迟加载生效！");
+        System.out.println("  所属部门: " + emp.getDept().getDname() + " / " + emp.getDept().getLoc());
+
+        System.out.println("\n========== 2. 一对多：collection 嵌套 select ==========");
+        System.out.println("&gt;&gt;&gt; 调用 getDeptWithEmpsLazy(20)，观察日志：只有主查询（查 dept 表）的 SQL");
+        Dept dept = deptMapper.getDeptWithEmpsLazy(20);
+        System.out.println("&gt;&gt;&gt; 此时【只打印部门名，不访问 emps 属性】—— 日志中还没有 emp 的 SQL");
+        System.out.println("  部门: " + dept.getDname());
+
+        System.out.println("\n&gt;&gt;&gt; 现在访问 dept.getEmps()，观察日志：此时才发出子查询（查 emp 表）的 SQL —— 延迟加载生效！");
+        System.out.println("  员工数量: " + dept.getEmps().size());
+        dept.getEmps().forEach(e -&gt; System.out.println("    - " + e.getEname() + " (" + e.getJob() + ")"));
+
+        System.out.println("\n========== 3. 延迟加载配置回顾 ==========");
+        System.out.println("  mybatis-config.xml 中：");
+        System.out.println("    &lt;setting name=\"lazyLoadingEnabled\" value=\"true\"/&gt;      &lt;!-- 开启延迟加载 --&gt;");
+        System.out.println("    &lt;setting name=\"aggressiveLazyLoading\" value=\"false\"/&gt;  &lt;!-- 按需加载，不激进 --&gt;");
+        System.out.println("  aggressiveLazyLoading=false：访问任一属性只加载该属性对应的子查询；");
+        System.out.println("  若为 true（或旧版默认），访问任意方法都会触发全部子查询。");
+
+        session.close();
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis04/annotation/MybatisAnnotationDemo.java</span><span class="badge">java</span><span class="badge">44 行</span><pre><code>package com.mybatis04.annotation;
+
+import com.mybatis04.entity.Dept;
+import com.mybatis04.entity.Emp;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+public class MybatisAnnotationDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis04/annotation/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+        SqlSession session = factory.openSession();
+        DeptMapper deptMapper = session.getMapper(DeptMapper.class);
+        EmpMapper empMapper = session.getMapper(EmpMapper.class);
+
+        System.out.println("========== 1. 基础 CRUD（注解方式）==========");
+        empMapper.findAll().forEach(e -&gt; System.out.println("  Emp: " + e.getEname()));
+
+        System.out.println("\n========== 2. @One 多对一（N+1 查询）==========");
+        System.out.println("&gt;&gt;&gt; 观察日志：调用方法时只有主查询 SQL，");
+        System.out.println("&gt;&gt;&gt; 访问 getDept() 才出现子查询 SQL —— 延迟加载（lazyLoadingEnabled=true）");
+        Emp emp = empMapper.getEmpWithDeptAnno(7369);
+        System.out.println("员工: " + emp.getEname());
+        if (emp.getDept() != null) {
+            System.out.println("  部门: " + emp.getDept().getDname());
+        }
+
+        System.out.println("\n========== 3. @Many 一对多（N+1 查询）==========");
+        System.out.println("&gt;&gt;&gt; 同样：访问 getEmps() 才触发子查询；");
+        System.out.println("&gt;&gt;&gt; 若换成查询部门列表，每个部门都发一次子查询 → N+1 问题（详见 mybatis05）");
+        Dept dept = deptMapper.getDeptWithEmpsAnno(20);
+        System.out.println("部门: " + dept.getDname());
+        if (dept.getEmps() != null) {
+            dept.getEmps().forEach(e -&gt; System.out.println("  员工: " + e.getEname()));
+        }
+
+        session.close();
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis05/xml/MybatisXmlDemo.java</span><span class="badge">java</span><span class="badge">52 行</span><pre><code>package com.mybatis05.xml;
+
+import com.mybatis05.entity.Dept;
+import com.mybatis05.entity.Emp;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+public class MybatisXmlDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis05/xml/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+        SqlSession session = factory.openSession();
+        DeptMapper deptMapper = session.getMapper(DeptMapper.class);
+        EmpMapper empMapper = session.getMapper(EmpMapper.class);
+
+        System.out.println("========== 1. 一对一 one2oneByXml（一次 LEFT JOIN）==========");
+        Emp emp = empMapper.one2oneByXml(7369);
+        System.out.println("员工: " + emp.getEname());
+        if (emp.getDept() != null) {
+            System.out.println("  部门: " + emp.getDept().getDname() + " / " + emp.getDept().getLoc());
+        }
+
+        System.out.println("\n========== 2. 多对一 many2oneByXml（一次 LEFT JOIN）==========");
+        empMapper.many2oneByXml().forEach(e -&gt; {
+            String dname = e.getDept() != null ? e.getDept().getDname() : "无部门";
+            System.out.println("  " + e.getEname() + " -&gt; " + dname);
+        });
+
+        System.out.println("\n========== 3. 一对多 one2manyByXml（一次 LEFT JOIN + collection）==========");
+        Dept dept = deptMapper.one2manyByXml(20);
+        System.out.println("部门: " + dept.getDname());
+        if (dept.getEmps() != null) {
+            System.out.println("  员工数: " + dept.getEmps().size());
+            dept.getEmps().forEach(e -&gt; System.out.println("    - " + e.getEname()));
+        }
+
+        System.out.println("\n========== 4. 多对多 many2manyByXml（两次 LEFT JOIN + DISTINCT）==========");
+        Emp empSkills = empMapper.many2manyByXml(7369);
+        System.out.println("员工: " + empSkills.getEname());
+        if (empSkills.getSkills() != null) {
+            System.out.println("  技能数: " + empSkills.getSkills().size());
+            empSkills.getSkills().forEach(s -&gt; System.out.println("    - " + s.getName() + ": " + s.getDescription()));
+        }
+
+        session.close();
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis05/annotation/MybatisAnnotationDemo.java</span><span class="badge">java</span><span class="badge">50 行</span><pre><code>package com.mybatis05.annotation;
+
+import com.mybatis05.entity.Dept;
+import com.mybatis05.entity.Emp;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+public class MybatisAnnotationDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis05/annotation/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+        SqlSession session = factory.openSession();
+        DeptMapper deptMapper = session.getMapper(DeptMapper.class);
+        EmpMapper empMapper = session.getMapper(EmpMapper.class);
+
+        System.out.println("========== 1. 一对一 one2oneByAnn（@One + N+1）==========");
+        Emp emp = empMapper.one2oneByAnn(7369);
+        System.out.println("员工: " + emp.getEname());
+        if (emp.getDept() != null) {
+            System.out.println("  部门: " + emp.getDept().getDname());
+        }
+
+        System.out.println("\n========== 2. 多对一 many2oneByAnn（@One + N+1）==========");
+        empMapper.many2oneByAnn().forEach(e -&gt; {
+            String dname = e.getDept() != null ? e.getDept().getDname() : "无";
+            System.out.println("  " + e.getEname() + " -&gt; " + dname);
+        });
+
+        System.out.println("\n========== 3. 一对多 one2manyByAnn（@Many + N+1）==========");
+        Dept dept = deptMapper.one2manyByAnn(20);
+        System.out.println("部门: " + dept.getDname());
+        if (dept.getEmps() != null) {
+            dept.getEmps().forEach(e -&gt; System.out.println("  员工: " + e.getEname()));
+        }
+
+        System.out.println("\n========== 4. 多对多 many2manyByAnn（@Many + N+1）==========");
+        Emp empSkills = empMapper.many2manyByAnn(7369);
+        System.out.println("员工: " + empSkills.getEname());
+        if (empSkills.getSkills() != null) {
+            empSkills.getSkills().forEach(s -&gt; System.out.println("  技能: " + s.getName()));
+        }
+
+        session.close();
+    }
+}</code></pre>
+<h3>配置</h3>
+<span class="filepath">src/main/resources/mybatis04/xml/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">34 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="lazyLoadingEnabled" value="true"/&gt;
+        &lt;setting name="aggressiveLazyLoading" value="false"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper resource="mybatis04/xml/mapper/DeptMapper.xml"/&gt;
+        &lt;mapper resource="mybatis04/xml/mapper/EmpMapper.xml"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis04/annotation/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">34 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="lazyLoadingEnabled" value="true"/&gt;
+        &lt;setting name="aggressiveLazyLoading" value="false"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper class="com.mybatis04.annotation.DeptMapper"/&gt;
+        &lt;mapper class="com.mybatis04.annotation.EmpMapper"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis05/xml/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">34 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="lazyLoadingEnabled" value="true"/&gt;
+        &lt;setting name="aggressiveLazyLoading" value="false"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper resource="mybatis05/xml/mapper/DeptMapper.xml"/&gt;
+        &lt;mapper resource="mybatis05/xml/mapper/EmpMapper.xml"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis05/annotation/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">34 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="lazyLoadingEnabled" value="true"/&gt;
+        &lt;setting name="aggressiveLazyLoading" value="false"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper class="com.mybatis05.annotation.DeptMapper"/&gt;
+        &lt;mapper class="com.mybatis05.annotation.EmpMapper"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<h2 id="s17">注意事项与踩坑</h2>
+<div class="note"><div class="note-title">📌 延迟加载的效果，只能从日志里看出来</div><p>mybatis04 的运行结果里特意标注了观察点：调用 <code>getEmpWithDeptLazy()</code> 时<strong>只有查 emp 的 SQL</strong>；直到真正访问 <code>emp.getDept()</code>，日志里才出现查 dept 的 SQL——这就是延迟加载生效的证据。如果日志里两条 SQL 紧挨着出现，说明 <code>lazyLoadingEnabled</code> 没开或 <code>aggressiveLazyLoading</code> 为 true。</p></div>
+<div class="warning"><div class="note-title">⚠️ N+1 问题在同一份日志里就能看到</div><p>注解方式（<code>@One</code>）查 14 名员工时，会先发 1 条主查询，再<strong>按员工逐个</strong>补发查部门的子查询——这就是 N+1。XML 方式用一次 <code>LEFT JOIN</code> 只发 1 条 SQL，对比之下差距一目了然。</p></div>
+<h2 id="s18">运行结果（本机实测）</h2>
+<div class="note"><div class="note-title">📌 关于这份输出</div><p>以下为本机实跑输出（JDK 21 / MySQL 5.5.62 / MyBatis 3.5.15），日志已过滤掉连接池、事务等框架噪声行，保留 <code>Preparing</code> / <code>Parameters</code> / <code>Total</code> 等关键行。数据库为临时库，跑完即删。</p></div>
+<h3>① XML 方式 —— com.mybatis04.xml.MybatisXmlDemo</h3>
+<span class="badge">text</span><pre><code>========== 1. 多对一：association 嵌套 select ==========
+&gt;&gt;&gt; 调用 getEmpWithDeptLazy(7369)，观察日志：只有主查询（查 emp 表）的 SQL
+2026-10-11 10:51:10 DEBUG getEmpWithDeptLazy:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE empno = ?
+2026-10-11 10:51:10 DEBUG getEmpWithDeptLazy:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:11 DEBUG getEmpWithDeptLazy:135 - &lt;==      Total: 1
+&gt;&gt;&gt; 此时【只打印员工名，不访问 dept 属性】—— 日志中还没有 dept 的 SQL
+  员工: SMITH  (deptno=20)
+
+&gt;&gt;&gt; 现在访问 emp.getDept()，观察日志：此时才发出子查询（查 dept 表）的 SQL —— 延迟加载生效！
+2026-10-11 10:51:11 DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:11 DEBUG findById:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:11 DEBUG findById:135 - &lt;==      Total: 1
+  所属部门: RESEARCH / DALLAS
+
+========== 2. 一对多：collection 嵌套 select ==========
+&gt;&gt;&gt; 调用 getDeptWithEmpsLazy(20)，观察日志：只有主查询（查 dept 表）的 SQL
+2026-10-11 10:51:11 DEBUG getDeptWithEmpsLazy:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:11 DEBUG getDeptWithEmpsLazy:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:11 DEBUG getDeptWithEmpsLazy:135 - &lt;==      Total: 1
+&gt;&gt;&gt; 此时【只打印部门名，不访问 emps 属性】—— 日志中还没有 emp 的 SQL
+  部门: RESEARCH
+
+&gt;&gt;&gt; 现在访问 dept.getEmps()，观察日志：此时才发出子查询（查 emp 表）的 SQL —— 延迟加载生效！
+2026-10-11 10:51:11 DEBUG findByDeptno:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE deptno = ?
+2026-10-11 10:51:11 DEBUG findByDeptno:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:11 DEBUG findByDeptno:135 - &lt;==      Total: 5
+  员工数量: 5
+    - SMITH (CLERK)
+    - JONES (MANAGER)
+    - SCOTT (ANALYST)
+    - ADAMS (CLERK)
+    - FORD (ANALYST)
+
+========== 3. 延迟加载配置回顾 ==========
+  mybatis-config.xml 中：
+    &lt;setting name="lazyLoadingEnabled" value="true"/&gt;      &lt;!-- 开启延迟加载 --&gt;
+    &lt;setting name="aggressiveLazyLoading" value="false"/&gt;  &lt;!-- 按需加载，不激进 --&gt;
+  aggressiveLazyLoading=false：访问任一属性只加载该属性对应的子查询；
+  若为 true（或旧版默认），访问任意方法都会触发全部子查询。</code></pre>
+<h3>② 注解方式 —— com.mybatis04.annotation.MybatisAnnotationDemo</h3>
+<span class="badge">text</span><pre><code>========== 1. 基础 CRUD（注解方式）==========
+2026-10-11 10:51:12 DEBUG findAll:135 - ==&gt;  Preparing: SELECT * FROM emp
+2026-10-11 10:51:12 DEBUG findAll:135 - ==&gt; Parameters: 
+2026-10-11 10:51:12 DEBUG findAll:135 - &lt;==      Total: 14
+  Emp: SMITH
+  Emp: ALLEN
+  Emp: WARD
+  Emp: JONES
+  Emp: MARTIN
+  Emp: BLAKE
+  Emp: CLARK
+  Emp: SCOTT
+  Emp: KING
+  Emp: TURNER
+  Emp: ADAMS
+  Emp: JAMES
+  Emp: FORD
+  Emp: MILLER
+
+========== 2. @One 多对一（N+1 查询）==========
+&gt;&gt;&gt; 观察日志：调用方法时只有主查询 SQL，
+&gt;&gt;&gt; 访问 getDept() 才出现子查询 SQL —— 延迟加载（lazyLoadingEnabled=true）
+2026-10-11 10:51:12 DEBUG getEmpWithDeptAnno:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE empno = ?
+2026-10-11 10:51:12 DEBUG getEmpWithDeptAnno:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:12 DEBUG getEmpWithDeptAnno:135 - &lt;==      Total: 1
+员工: SMITH
+2026-10-11 10:51:12 DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:12 DEBUG findById:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:12 DEBUG findById:135 - &lt;==      Total: 1
+  部门: RESEARCH
+
+========== 3. @Many 一对多（N+1 查询）==========
+&gt;&gt;&gt; 同样：访问 getEmps() 才触发子查询；
+&gt;&gt;&gt; 若换成查询部门列表，每个部门都发一次子查询 → N+1 问题（详见 mybatis05）
+2026-10-11 10:51:12 DEBUG getDeptWithEmpsAnno:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:12 DEBUG getDeptWithEmpsAnno:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:12 DEBUG getDeptWithEmpsAnno:135 - &lt;==      Total: 1
+部门: RESEARCH
+2026-10-11 10:51:12 DEBUG findByDeptno:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE deptno = ?
+2026-10-11 10:51:12 DEBUG findByDeptno:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:12 DEBUG findByDeptno:135 - &lt;==      Total: 5
+  员工: SMITH
+  员工: JONES
+  员工: SCOTT
+  员工: ADAMS
+  员工: FORD</code></pre>
+<h3>③ XML 方式 —— com.mybatis05.xml.MybatisXmlDemo</h3>
+<span class="badge">text</span><pre><code>========== 1. 一对一 one2oneByXml（一次 LEFT JOIN）==========
+2026-10-11 10:51:13 DEBUG one2oneByXml:135 - ==&gt;  Preparing: SELECT e.empno, e.ename, e.job, e.sal, e.mgr, e.hiredate, e.comm, e.deptno AS emp_deptno, d.deptno, d.dname, d.loc FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno WHERE e.empno = ?
+2026-10-11 10:51:13 DEBUG one2oneByXml:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:13 DEBUG one2oneByXml:135 - &lt;==      Total: 1
+员工: SMITH
+  部门: RESEARCH / DALLAS
+
+========== 2. 多对一 many2oneByXml（一次 LEFT JOIN）==========
+2026-10-11 10:51:13 DEBUG many2oneByXml:135 - ==&gt;  Preparing: SELECT e.empno, e.ename, e.job, e.sal, e.mgr, e.hiredate, e.comm, e.deptno AS emp_deptno, d.deptno, d.dname, d.loc FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno
+2026-10-11 10:51:13 DEBUG many2oneByXml:135 - ==&gt; Parameters: 
+2026-10-11 10:51:13 DEBUG many2oneByXml:135 - &lt;==      Total: 14
+  SMITH -&gt; RESEARCH
+  ALLEN -&gt; SALES
+  WARD -&gt; SALES
+  JONES -&gt; RESEARCH
+  MARTIN -&gt; SALES
+  BLAKE -&gt; SALES
+  CLARK -&gt; ACCOUNTING
+  SCOTT -&gt; RESEARCH
+  KING -&gt; ACCOUNTING
+  TURNER -&gt; SALES
+  ADAMS -&gt; RESEARCH
+  JAMES -&gt; SALES
+  FORD -&gt; RESEARCH
+  MILLER -&gt; ACCOUNTING
+
+========== 3. 一对多 one2manyByXml（一次 LEFT JOIN + collection）==========
+2026-10-11 10:51:13 DEBUG one2manyByXml:135 - ==&gt;  Preparing: SELECT d.deptno, d.dname, d.loc, e.empno, e.ename, e.job, e.mgr, e.hiredate, e.sal, e.comm, e.deptno AS emp_deptno FROM dept d LEFT JOIN emp e ON d.deptno = e.deptno WHERE d.deptno = ? ORDER BY e.empno
+2026-10-11 10:51:13 DEBUG one2manyByXml:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:13 DEBUG one2manyByXml:135 - &lt;==      Total: 5
+部门: RESEARCH
+  员工数: 5
+    - SMITH
+    - JONES
+    - SCOTT
+    - ADAMS
+    - FORD
+
+========== 4. 多对多 many2manyByXml（两次 LEFT JOIN + DISTINCT）==========
+2026-10-11 10:51:13 DEBUG many2manyByXml:135 - ==&gt;  Preparing: SELECT DISTINCT e.empno, e.ename, e.job, e.sal, e.deptno, s.id AS skill_id, s.name AS skill_name, s.description AS skill_desc FROM emp e LEFT JOIN emp_skill es ON e.empno = es.empno LEFT JOIN skill s ON es.skill_id = s.id WHERE e.empno = ?
+2026-10-11 10:51:13 DEBUG many2manyByXml:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:13 DEBUG many2manyByXml:135 - &lt;==      Total: 3
+员工: SMITH
+  技能数: 3
+    - Java: Java编程语言
+    - MySQL: MySQL数据库
+    - HTML/CSS: 前端开发基础</code></pre>
+<h3>④ 注解方式 —— com.mybatis05.annotation.MybatisAnnotationDemo</h3>
+<span class="badge">text</span><pre><code>========== 1. 一对一 one2oneByAnn（@One + N+1）==========
+2026-10-11 10:51:14 DEBUG one2oneByAnn:135 - ==&gt;  Preparing: SELECT e.empno, e.ename, e.job, e.sal, e.deptno, d.deptno AS d_deptno, d.dname, d.loc FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno WHERE e.empno = ?
+2026-10-11 10:51:14 DEBUG one2oneByAnn:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:14 DEBUG one2oneByAnn:135 - &lt;==      Total: 1
+员工: SMITH
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:14 DEBUG findById:135 - &lt;==      Total: 1
+  部门: RESEARCH
+
+========== 2. 多对一 many2oneByAnn（@One + N+1）==========
+2026-10-11 10:51:14 DEBUG many2oneByAnn:135 - ==&gt;  Preparing: SELECT e.empno, e.ename, e.job, e.sal, e.deptno, d.deptno AS d_deptno, d.dname, d.loc FROM emp e LEFT JOIN dept d ON e.deptno = d.deptno
+2026-10-11 10:51:14 DEBUG many2oneByAnn:135 - ==&gt; Parameters: 
+2026-10-11 10:51:14 DEBUG many2oneByAnn:135 - &lt;==      Total: 14
+  SMITH -&gt; RESEARCH
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt; Parameters: 30(Integer)
+2026-10-11 10:51:14 DEBUG findById:135 - &lt;==      Total: 1
+  ALLEN -&gt; SALES
+  WARD -&gt; SALES
+  JONES -&gt; RESEARCH
+  MARTIN -&gt; SALES
+  BLAKE -&gt; SALES
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:14 DEBUG findById:135 - ==&gt; Parameters: 10(Integer)
+2026-10-11 10:51:14 DEBUG findById:135 - &lt;==      Total: 1
+  CLARK -&gt; ACCOUNTING
+  SCOTT -&gt; RESEARCH
+  KING -&gt; ACCOUNTING
+  TURNER -&gt; SALES
+  ADAMS -&gt; RESEARCH
+  JAMES -&gt; SALES
+  FORD -&gt; RESEARCH
+  MILLER -&gt; ACCOUNTING
+
+========== 3. 一对多 one2manyByAnn（@Many + N+1）==========
+2026-10-11 10:51:14 DEBUG one2manyByAnn:135 - ==&gt;  Preparing: SELECT * FROM dept WHERE deptno = ?
+2026-10-11 10:51:14 DEBUG one2manyByAnn:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:14 DEBUG one2manyByAnn:135 - &lt;==      Total: 1
+部门: RESEARCH
+2026-10-11 10:51:14 DEBUG selectListByDeptno:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE deptno = ?
+2026-10-11 10:51:14 DEBUG selectListByDeptno:135 - ==&gt; Parameters: 20(Integer)
+2026-10-11 10:51:14 DEBUG selectListByDeptno:135 - &lt;==      Total: 5
+  员工: SMITH
+  员工: JONES
+  员工: SCOTT
+  员工: ADAMS
+  员工: FORD
+
+========== 4. 多对多 many2manyByAnn（@Many + N+1）==========
+2026-10-11 10:51:14 DEBUG many2manyByAnn:135 - ==&gt;  Preparing: SELECT * FROM emp WHERE empno = ?
+2026-10-11 10:51:14 DEBUG many2manyByAnn:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:14 DEBUG many2manyByAnn:135 - &lt;==      Total: 1
+员工: SMITH
+2026-10-11 10:51:14 DEBUG selectSkillsByEmpno:135 - ==&gt;  Preparing: SELECT s.id, s.name, s.description FROM skill s INNER JOIN emp_skill es ON s.id = es.skill_id WHERE es.empno = ?
+2026-10-11 10:51:14 DEBUG selectSkillsByEmpno:135 - ==&gt; Parameters: 7369(Integer)
+2026-10-11 10:51:14 DEBUG selectSkillsByEmpno:135 - &lt;==      Total: 3
+  技能: Java
+  技能: MySQL
+  技能: HTML/CSS</code></pre>
+<div class="srcmap"><strong>🔗 相关模块</strong><ul><li>上一模块：mybatis03 动态 SQL 与 ResultMap</li><li>下一模块：mybatis06 MyBatis 缓存机制 —— 一级/二级缓存、CacheKey</li></ul></div>
+        <hr>
+        <p class="footer">Java框架技术 · 课程代码 1960229 · mybatis04-05 · 多表查询与关联映射</p>
+    </div>
+</body>
+</html>

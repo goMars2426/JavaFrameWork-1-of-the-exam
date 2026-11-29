@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第02章第1节 MyBatis注解基础与CRUD - 详细版</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.8; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 30px; }
+        h2 { color: #2980b9; border-left: 4px solid #3498db; padding-left: 15px; margin-top: 40px; }
+        h3 { color: #16a085; margin-top: 30px; }
+        h4 { color: #7f8c8d; margin-top: 20px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 20px; border-radius: 5px; overflow-x: auto; }
+        code { font-family: 'Consolas', 'Monaco', monospace; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 15px; margin: 20px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0; }
+        .tip { background: #d4edda; border-left: 4px solid #28a745; padding: 15px; margin: 20px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #3498db; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        ul, ol { margin: 15px 0; padding-left: 30px; }
+        li { margin: 8px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>第02章第1节 MyBatis注解基础与CRUD - 详细版</h1>
+        
+        <h2>一、MyBatis注解开发概述</h2>
+        
+        <h3>1.1 注解开发的优势</h3>
+        <p>MyBatis提供了基于注解的配置方式，相比XML配置具有以下优势：</p>
+        <table>
+            <tr>
+                <th>对比项</th>
+                <th>XML配置</th>
+                <th>注解配置</th>
+            </tr>
+            <tr>
+                <td>配置位置</td>
+                <td>独立的XML文件</td>
+                <td>接口方法上</td>
+            </tr>
+            <tr>
+                <td>可读性</td>
+                <td>需要切换文件查看</td>
+                <td>代码和SQL在一起，直观</td>
+            </tr>
+            <tr>
+                <td>复杂度</td>
+                <td>适合复杂SQL</td>
+                <td>适合简单CRUD</td>
+            </tr>
+            <tr>
+                <td>维护成本</td>
+                <td>文件多，管理复杂</td>
+                <td>集中管理，维护简单</td>
+            </tr>
+            <tr>
+                <td>动态SQL</td>
+                <td>强大，支持复杂逻辑</td>
+                <td>有限，需要使用Provider</td>
+            </tr>
+        </table>
+        
+        <div class="note">
+            <strong>最佳实践建议：</strong>
+            <ul>
+                <li>简单CRUD操作优先使用注解</li>
+                <li>复杂SQL（多表关联、动态SQL）使用XML配置</li>
+                <li>实际项目中可以混合使用</li>
+            </ul>
+        </div>
+        
+        <h3>1.2 常用注解分类</h3>
+        <table>
+            <tr>
+                <th>注解类型</th>
+                <th>注解名称</th>
+                <th>说明</th>
+            </tr>
+            <tr>
+                <td>CRUD注解</td>
+                <td>@Select、@Insert、@Update、@Delete</td>
+                <td>对应SQL的SELECT、INSERT、UPDATE、DELETE语句</td>
+            </tr>
+            <tr>
+                <td>参数注解</td>
+                <td>@Param</td>
+                <td>绑定方法参数到SQL中的参数名</td>
+            </tr>
+            <tr>
+                <td>主键注解</td>
+                <td>@Options、@SelectKey</td>
+                <td>配置主键生成策略</td>
+            </tr>
+            <tr>
+                <td>结果映射</td>
+                <td>@Results、@Result</td>
+                <td>配置结果集与Java对象的映射关系</td>
+            </tr>
+            <tr>
+                <td>关联关系</td>
+                <td>@One、@Many</td>
+                <td>配置一对一、一对多关联查询</td>
+            </tr>
+            <tr>
+                <td>动态SQL</td>
+                <td>@SelectProvider等</td>
+                <td>使用Provider类生成动态SQL</td>
+            </tr>
+        </table>
+        
+        <h2>二、环境准备与配置</h2>
+        
+        <h3>2.1 Maven依赖配置</h3>
+        <p><strong>pom.xml核心依赖：</strong></p>
+        <pre><code>&lt;dependencies&gt;
+    &lt;!-- MyBatis核心依赖 --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.mybatis&lt;/groupId&gt;
+        &lt;artifactId&gt;mybatis&lt;/artifactId&gt;
+        &lt;version&gt;3.5.13&lt;/version&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- MySQL驱动 --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;com.mysql&lt;/groupId&gt;
+        &lt;artifactId&gt;mysql-connector-j&lt;/artifactId&gt;
+        &lt;version&gt;8.0.33&lt;/version&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- 单元测试 --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;junit&lt;/groupId&gt;
+        &lt;artifactId&gt;junit&lt;/artifactId&gt;
+        &lt;version&gt;4.13.2&lt;/version&gt;
+        &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;
+    
+    &lt;!-- Lombok简化代码 --&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+        &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+        &lt;version&gt;1.18.30&lt;/version&gt;
+        &lt;scope&gt;provided&lt;/scope&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+        
+        <h3>2.2 MyBatis核心配置文件</h3>
+        <p><strong>mybatis-config.xml：</strong></p>
+        <pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+&lt;configuration&gt;
+    &lt;settings&gt;
+        &lt;!-- 开启驼峰命名自动映射 --&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;!-- 开启延迟加载 --&gt;
+        &lt;setting name="lazyLoadingEnabled" value="true"/&gt;
+        &lt;!-- 打印SQL日志 --&gt;
+        &lt;setting name="logImpl" value="STDOUT_LOGGING"/&gt;
+    &lt;/settings&gt;
+    
+    &lt;typeAliases&gt;
+        &lt;package name="com.example.pojo"/&gt;
+    &lt;/typeAliases&gt;
+    
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="com.mysql.cj.jdbc.Driver"/&gt;
+                &lt;property name="url" value="jdbc:mysql://localhost:3306/mybatis_db?useSSL=false&amp;serverTimezone=UTC&amp;characterEncoding=utf8"/&gt;
+                &lt;property name="username" value="root"/&gt;
+                &lt;property name="password" value="123456"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+    
+    &lt;mappers&gt;
+        &lt;!-- 扫描注解Mapper接口 --&gt;
+        &lt;package name="com.example.mapper"/&gt;
+    &lt;/mappers&gt;
+&lt;/configuration&gt;</code></pre>
+        
+        <div class="warning">
+            <strong>注意：</strong>
+            <p>使用注解开发时，必须在mybatis-config.xml中配置mapper接口的包扫描，或者使用@MapperScan注解（Spring集成时）。</p>
+        </div>
+        
+        <h2>三、@Select注解 - 查询操作</h2>
+        
+        <h3>3.1 基本查询</h3>
+        <p><strong>UserMapper接口 - 基本查询示例：</strong></p>
+        <pre><code>package com.example.mapper;
+
+import com.example.pojo.User;
+import org.apache.ibatis.annotations.Select;
+import java.util.List;
+
+public interface UserMapper {
+    
+    // 查询所有用户
+    @Select("SELECT * FROM user")
+    List&lt;User&gt; findAll();
+    
+    // 根据ID查询用户
+    @Select("SELECT * FROM user WHERE id = #{id}")
+    User findById(Integer id);
+    
+    // 根据用户名查询（精确匹配）
+    @Select("SELECT * FROM user WHERE username = #{username}")
+    User findByUsername(String username);
+    
+    // 查询用户总数
+    @Select("SELECT COUNT(*) FROM user")
+    int countUsers();
+    
+    // 根据用户名模糊查询
+    @Select("SELECT * FROM user WHERE username LIKE #{keyword}")
+    List&lt;User&gt; findByKeyword(String keyword);
+}</code></pre>
+        
+        <h3>3.2 使用@Param注解绑定参数</h3>
+        <p><strong>多参数查询场景：</strong></p>
+        <pre><code>import org.apache.ibatis.annotations.Param;
+
+public interface UserMapper {
+    
+    // 方式1：使用@Param注解（推荐）
+    @Select("SELECT * FROM user WHERE username = #{name} AND age &gt; #{minAge}")
+    List&lt;User&gt; findByUsernameAndAge(@Param("name") String username, 
+                                     @Param("minAge") Integer age);
+    
+    // 方式2：使用Map传递参数
+    @Select("SELECT * FROM user WHERE username = #{username} AND age &gt; #{age}")
+    List&lt;User&gt; findByCondition(Map&lt;String, Object&gt; params);
+    
+    // 方式3：使用Java对象作为参数
+    @Select("SELECT * FROM user WHERE username = #{username} AND age &gt; #{age}")
+    List&lt;User&gt; findByUser(User user);
+}</code></pre>
+        
+        <div class="note">
+            <strong>@Param注解说明：</strong>
+            <ul>
+                <li>当方法有多个参数时，必须使用@Param注解指定参数名</li>
+                <li>如果只有一个参数，可以省略@Param（基本类型参数）</li>
+                <li>@Param的值必须与SQL中的#{参数名}一致</li>
+            </ul>
+        </div>
+        
+        <h3>3.3 测试结果示例</h3>
+        <p><strong>测试代码：</strong></p>
+        <pre><code>import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.junit.Before;
+import org.junit.Test;
+import java.io.InputStream;
+import java.util.List;
+
+public class UserMapperTest {
+    private SqlSessionFactory sqlSessionFactory;
+    
+    @Before
+    public void setUp() throws Exception {
+        String resource = "mybatis-config.xml";
+        InputStream inputStream = Resources.getResourceAsStream(resource);
+        sqlSessionFactory = new SqlSessionFactoryBuilder().build(inputStream);
+    }
+    
+    @Test
+    public void testFindAll() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            UserMapper mapper = session.getMapper(UserMapper.class);
+            List&lt;User&gt; users = mapper.findAll();
+            users.forEach(System.out::println);
+        }
+    }
+    
+    @Test
+    public void testFindById() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            UserMapper mapper = session.getMapper(UserMapper.class);
+            User user = mapper.findById(1);
+            System.out.println(user);
+        }
+    }
+    
+    @Test
+    public void testFindByUsernameAndAge() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            UserMapper mapper = session.getMapper(UserMapper.class);
+            List&lt;User&gt; users = mapper.findByUsernameAndAge("张三", 20);
+            users.forEach(System.out::println);
+        }
+    }
+}</code></pre>
+        
+        <h2>四、@Insert注解 - 插入操作</h2>
+        
+        <h3>4.1 基本插入</h3>
+        <p><strong>插入用户示例：</strong></p>
+        <pre><code>import org.apache.ibatis.annotations.Insert;
+
+public interface UserMapper {
+    
+    // 基本插入（主键自增）
+    @Insert("INSERT INTO user(username, password, age, email) " +
+            "VALUES(#{username}, #{password}, #{age}, #{email})")
+    int insert(User user);
+    
+    // 插入并返回影响行数
+    @Insert("INSERT INTO user(username, password, age) " +
+            "VALUES(#{username}, #{password}, #{age})")
+    int insertUser(@Param("username") String username, 
+                   @Param("password") String password, 
+                   @Param("age") Integer age);
+}</code></pre>
+        
+        <h3>4.2 @Options注解配置主键策略</h3>
+        <p><strong>获取自增主键：</strong></p>
+        <pre><code>import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.SelectKey;
+
+public interface UserMapper {
+    
+    // 方式1：使用@Options获取自增主键（MySQL）
+    @Insert("INSERT INTO user(username, password, age, email) " +
+            "VALUES(#{username}, #{password}, #{age}, #{email})")
+    @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
+    int insertAndGetId(User user);
+    
+    // 方式2：使用@SelectKey获取主键（支持更多数据库）
+    @Insert("INSERT INTO user(username, password, age) " +
+            "VALUES(#{username}, #{password}, #{age})")
+    @SelectKey(statement = "SELECT LAST_INSERT_ID()", 
+               keyProperty = "id", 
+               before = false, 
+               resultType = Integer.class)
+    int insertWithSelectKey(User user);
+    
+    // 批量插入
+    @Insert({
+        "&lt;script&gt;",
+        "INSERT INTO user(username, password, age) VALUES",
+        "&lt;foreach collection='list' item='user' separator=','&gt;",
+        "(#{user.username}, #{user.password}, #{user.age})",
+        "&lt;/foreach&gt;",
+        "&lt;/script&gt;"
+    })
+    int batchInsert(List&lt;User&gt; users);
+}</code></pre>
+        
+        <table>
+            <tr>
+                <th>@Options属性</th>
+                <th>说明</th>
+                <th>示例</th>
+            </tr>
+            <tr>
+                <td>useGeneratedKeys</td>
+                <td>是否使用数据库自增主键</td>
+                <td>true/false</td>
+            </tr>
+            <tr>
+                <td>keyProperty</td>
+                <td>主键对应的Java属性名</td>
+                <td>"id"</td>
+            </tr>
+            <tr>
+                <td>keyColumn</td>
+                <td>数据库主键列名</td>
+                <td>"id"</td>
+            </tr>
+            <tr>
+                <td>flushCache</td>
+                <td>是否刷新缓存</td>
+                <td>true/false</td>
+            </tr>
+            <tr>
+                <td>timeout</td>
+                <td>SQL执行超时时间（秒）</td>
+                <td>10</td>
+            </tr>
+        </table>
+        
+        <div class="tip">
+            <strong>重要提示：</strong>
+            <p>使用@Options(useGeneratedKeys = true)后，插入成功后，主键值会自动设置到传入的User对象的id属性中。</p>
+            <pre><code>User user = new User();
+user.setUsername("新用户");
+user.setPassword("123456");
+user.setAge(25);
+mapper.insertAndGetId(user);
+System.out.println("新增用户ID：" + user.getId()); // 自动获取主键</code></pre>
+        </div>
+        
+        <h2>五、@Update注解 - 更新操作</h2>
+        
+        <h3>5.1 基本更新</h3>
+        <p><strong>更新用户示例：</strong></p>
+        <pre><code>import org.apache.ibatis.annotations.Update;
+
+public interface UserMapper {
+    
+    // 根据ID更新用户信息
+    @Update("UPDATE user SET username = #{username}, " +
+            "password = #{password}, age = #{age}, " +
+            "email = #{email} WHERE id = #{id}")
+    int update(User user);
+    
+    // 根据ID更新密码
+    @Update("UPDATE user SET password = #{password} WHERE id = #{id}")
+    int updatePassword(@Param("id") Integer id, 
+                       @Param("password") String password);
+    
+    // 根据用户名更新年龄（支持空值判断）
+    @Update({
+        "&lt;script&gt;",
+        "UPDATE user",
+        "&lt;set&gt;",
+        "&lt;if test='age != null'&gt;age = #{age},&lt;/if&gt;",
+        "&lt;if test='email != null'&gt;email = #{email},&lt;/if&gt;",
+        "&lt;/set&gt;",
+        "WHERE username = #{username}",
+        "&lt;/script&gt;"
+    })
+    int updateByUsername(@Param("username") String username, 
+                         @Param("age") Integer age, 
+                         @Param("email") String email);
+}</code></pre>
+        
+        <h3>5.2 动态更新（使用&lt;script&gt;标签）</h3>
+        <p><strong>动态SQL在注解中的使用：</strong></p>
+        <pre><code>public interface UserMapper {
+    
+    // 动态更新用户（只更新非null字段）
+    @Update({
+        "&lt;script&gt;",
+        "UPDATE user",
+        "&lt;set&gt;",
+        "&lt;if test='username != null and username != \"\"'&gt;",
+        "username = #{username},",
+        "&lt;/if&gt;",
+        "&lt;if test='password != null and password != \"\"'&gt;",
+        "password = #{password},",
+        "&lt;/if&gt;",
+        "&lt;if test='age != null'&gt;",
+        "age = #{age},",
+        "&lt;/if&gt;",
+        "&lt;if test='email != null and email != \"\"'&gt;",
+        "email = #{email},",
+        "&lt;/if&gt;",
+        "&lt;/set&gt;",
+        "WHERE id = #{id}",
+        "&lt;/script&gt;"
+    })
+    int dynamicUpdate(User user);
+}</code></pre>
+        
+        <div class="warning">
+            <strong>注意事项：</strong>
+            <ul>
+                <li>注解中的动态SQL需要使用&lt;script&gt;标签包裹</li>
+                <li>XML标签在注解中需要使用转义字符（如 &amp;lt; 代表 &lt;）</li>
+                <li>复杂的动态SQL建议使用XML配置</li>
+            </ul>
+        </div>
+        
+        <h2>六、@Delete注解 - 删除操作</h2>
+        
+        <h3>6.1 基本删除</h3>
+        <p><strong>删除用户示例：</strong></p>
+        <pre><code>import org.apache.ibatis.annotations.Delete;
+
+public interface UserMapper {
+    
+    // 根据ID删除用户
+    @Delete("DELETE FROM user WHERE id = #{id}")
+    int deleteById(Integer id);
+    
+    // 根据用户名删除用户
+    @Delete("DELETE FROM user WHERE username = #{username}")
+    int deleteByUsername(String username);
+    
+    // 批量删除（使用动态SQL）
+    @Delete({
+        "&lt;script&gt;",
+        "DELETE FROM user WHERE id IN",
+        "&lt;foreach collection='ids' item='id' open='(' close=')' separator=','&gt;",
+        "#{id}",
+        "&lt;/foreach&gt;",
+        "&lt;/script&gt;"
+    })
+    int batchDelete(@Param("ids") List&lt;Integer&gt; ids);
+    
+    // 条件删除（根据年龄范围）
+    @Delete("DELETE FROM user WHERE age &lt; #{minAge} OR age &gt; #{maxAge}")
+    int deleteByAgeRange(@Param("minAge") Integer min, 
+                         @Param("maxAge") Integer max);
+}</code></pre>
+        
+        <h3>6.2 逻辑删除实现</h3>
+        <p><strong>使用状态字段实现逻辑删除：</strong></p>
+        <pre><code>// 在user表中添加deleted字段（0-未删除，1-已删除）
+// 逻辑删除（更新deleted字段）
+@Update("UPDATE user SET deleted = 1 WHERE id = #{id}")
+int logicDelete(Integer id);
+
+// 查询时过滤已删除数据
+@Select("SELECT * FROM user WHERE deleted = 0")
+List&lt;User&gt; findAllNormal();
+
+// 物理删除（慎用）
+@Delete("DELETE FROM user WHERE id = #{id}")
+int physicalDelete(Integer id);</code></pre>
+        
+        <h2>七、完整案例：用户管理CRUD</h2>
+        
+        <h3>7.1 数据表设计</h3>
+        <pre><code>-- 创建用户表
+CREATE TABLE user (
+    id INT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
+    username VARCHAR(50) NOT NULL UNIQUE COMMENT '用户名',
+    password VARCHAR(100) NOT NULL COMMENT '密码',
+    age INT DEFAULT 0 COMMENT '年龄',
+    email VARCHAR(100) COMMENT '邮箱',
+    phone VARCHAR(20) COMMENT '手机号',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted INT DEFAULT 0 COMMENT '删除标记：0-未删除，1-已删除'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 插入测试数据
+INSERT INTO user(username, password, age, email) VALUES
+('zhangsan', '123456', 25, 'zhangsan@qq.com'),
+('lisi', '654321', 30, 'lisi@qq.com'),
+('wangwu', '111111', 28, 'wangwu@qq.com');</code></pre>
+        
+        <h3>7.2 实体类定义</h3>
+        <pre><code>package com.example.pojo;
+
+import lombok.Data;
+import java.util.Date;
+
+@Data
+public class User {
+    private Integer id;
+    private String username;
+    private String password;
+    private Integer age;
+    private String email;
+    private String phone;
+    private Date createTime;
+    private Date updateTime;
+    private Integer deleted;
+}</code></pre>
+        
+        <h3>7.3 完整Mapper接口</h3>
+        <pre><code>package com.example.mapper;
+
+import com.example.pojo.User;
+import org.apache.ibatis.annotations.*;
+import java.util.List;
+import java.util.Map;
+
+public interface UserMapper {
+    
+    // ==================== 查询操作 ====================
+    
+    /**
+     * 查询所有未删除的用户
+     */
+    @Select("SELECT * FROM user WHERE deleted = 0")
+    List&lt;User&gt; findAll();
+    
+    /**
+     * 根据ID查询用户
+     */
+    @Select("SELECT * FROM user WHERE id = #{id} AND deleted = 0")
+    User findById(Integer id);
+    
+    /**
+     * 根据用户名模糊查询
+     */
+    @Select("SELECT * FROM user WHERE username LIKE CONCAT('%', #{keyword}, '%') AND deleted = 0")
+    List&lt;User&gt; findByKeyword(String keyword);
+    
+    /**
+     * 根据条件查询用户
+     */
+    @Select({
+        "&lt;script&gt;",
+        "SELECT * FROM user WHERE deleted = 0",
+        "&lt;if test='username != null'&gt; AND username LIKE CONCAT('%', #{username}, '%')&lt;/if&gt;",
+        "&lt;if test='minAge != null'&gt; AND age &gt;= #{minAge}&lt;/if&gt;",
+        "&lt;if test='maxAge != null'&gt; AND age &lt;= #{maxAge}&lt;/if&gt;",
+        "&lt;/script&gt;"
+    })
+    List&lt;User&gt; findByCondition(@Param("username") String username,
+                                @Param("minAge") Integer minAge,
+                                @Param("maxAge") Integer maxAge);
+    
+    // ==================== 插入操作 ====================
+    
+    /**
+     * 插入用户并返回自增主键
+     */
+    @Insert("INSERT INTO user(username, password, age, email, phone) " +
+            "VALUES(#{username}, #{password}, #{age}, #{email}, #{phone})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(User user);
+    
+    /**
+     * 批量插入用户
+     */
+    @Insert({
+        "&lt;script&gt;",
+        "INSERT INTO user(username, password, age, email) VALUES",
+        "&lt;foreach collection='list' item='user' separator=','&gt;",
+        "(#{user.username}, #{user.password}, #{user.age}, #{user.email})",
+        "&lt;/foreach&gt;",
+        "&lt;/script&gt;"
+    })
+    int batchInsert(List&lt;User&gt; users);
+    
+    // ==================== 更新操作 ====================
+    
+    /**
+     * 更新用户信息
+     */
+    @Update({
+        "&lt;script&gt;",
+        "UPDATE user",
+        "&lt;set&gt;",
+        "&lt;if test='username != null'&gt;username = #{username},&lt;/if&gt;",
+        "&lt;if test='password != null'&gt;password = #{password},&lt;/if&gt;",
+        "&lt;if test='age != null'&gt;age = #{age},&lt;/if&gt;",
+        "&lt;if test='email != null'&gt;email = #{email},&lt;/if&gt;",
+        "&lt;if test='phone != null'&gt;phone = #{phone},&lt;/if&gt;",
+        "&lt;/set&gt;",
+        "WHERE id = #{id} AND deleted = 0",
+        "&lt;/script&gt;"
+    })
+    int update(User user);
+    
+    /**
+     * 更新密码
+     */
+    @Update("UPDATE user SET password = #{password} WHERE id = #{id}")
+    int updatePassword(@Param("id") Integer id, 
+                       @Param("password") String password);
+    
+    // ==================== 删除操作 ====================
+    
+    /**
+     * 逻辑删除用户
+     */
+    @Update("UPDATE user SET deleted = 1 WHERE id = #{id}")
+    int deleteById(Integer id);
+    
+    /**
+     * 批量逻辑删除
+     */
+    @Update({
+        "&lt;script&gt;",
+        "UPDATE user SET deleted = 1 WHERE id IN",
+        "&lt;foreach collection='ids' item='id' open='(' close=')' separator=','&gt;",
+        "#{id}",
+        "&lt;/foreach&gt;",
+        "&lt;/script&gt;"
+    })
+    int batchDelete(@Param("ids") List&lt;Integer&gt; ids);
+    
+    /**
+     * 物理删除（慎用）
+     */
+    @Delete("DELETE FROM user WHERE id = #{id}")
+    int physicalDelete(Integer id);
+}</code></pre>
+        
+        <h3>7.4 测试类</h3>
+        <pre><code>package com.example.test;
+
+import com.example.mapper.UserMapper;
+import com.example.pojo.User;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import java.io.InputStream;
+import java.util.*;
+
+public class UserMapperTest {
+    private SqlSession sqlSession;
+    private UserMapper userMapper;
+    
+    @Before
+    public void setUp() throws Exception {
+        String resource = "mybatis-config.xml";
+        InputStream inputStream = Resources.getResourceAsStream(resource);
+        SqlSessionFactory sqlSessionFactory = new SqlSessionFactoryBuilder().build(inputStream);
+        sqlSession = sqlSessionFactory.openSession(true); // 自动提交
+        userMapper = sqlSession.getMapper(UserMapper.class);
+    }
+    
+    @After
+    public void tearDown() {
+        if (sqlSession != null) {
+            sqlSession.close();
+        }
+    }
+    
+    // 测试查询所有
+    @Test
+    public void testFindAll() {
+        List&lt;User&gt; users = userMapper.findAll();
+        System.out.println("用户总数：" + users.size());
+        users.forEach(System.out::println);
+    }
+    
+    // 测试根据ID查询
+    @Test
+    public void testFindById() {
+        User user = userMapper.findById(1);
+        System.out.println("查询结果：" + user);
+    }
+    
+    // 测试插入
+    @Test
+    public void testInsert() {
+        User user = new User();
+        user.setUsername("testuser");
+        user.setPassword("test123");
+        user.setAge(22);
+        user.setEmail("test@example.com");
+        user.setPhone("13800138000");
+        
+        int rows = userMapper.insert(user);
+        System.out.println("插入成功，影响行数：" + rows);
+        System.out.println("新增用户ID：" + user.getId());
+    }
+    
+    // 测试更新
+    @Test
+    public void testUpdate() {
+        User user = new User();
+        user.setId(1);
+        user.setUsername("zhangsan_updated");
+        user.setEmail("updated@qq.com");
+        
+        int rows = userMapper.update(user);
+        System.out.println("更新成功，影响行数：" + rows);
+    }
+    
+    // 测试删除
+    @Test
+    public void testDelete() {
+        int rows = userMapper.deleteById(5);
+        System.out.println("删除成功，影响行数：" + rows);
+    }
+    
+    // 测试批量操作
+    @Test
+    public void testBatchInsert() {
+        List&lt;User&gt; users = new ArrayList&lt;&gt;();
+        for (int i = 1; i &lt;= 5; i++) {
+            User user = new User();
+            user.setUsername("batch_user_" + i);
+            user.setPassword("123456");
+            user.setAge(20 + i);
+            user.setEmail("batch" + i + "@example.com");
+            users.add(user);
+        }
+        
+        int rows = userMapper.batchInsert(users);
+        System.out.println("批量插入成功，影响行数：" + rows);
+    }
+}</code></pre>
+        
+        <h2>八、本章小结</h2>
+        
+        <h3>8.1 核心知识点回顾</h3>
+        <table>
+            <tr>
+                <th>注解</th>
+                <th>作用</th>
+                <th>关键点</th>
+            </tr>
+            <tr>
+                <td>@Select</td>
+                <td>配置查询SQL</td>
+                <td>支持基本查询和动态SQL</td>
+            </tr>
+            <tr>
+                <td>@Insert</td>
+                <td>配置插入SQL</td>
+                <td>配合@Options获取主键</td>
+            </tr>
+            <tr>
+                <td>@Update</td>
+                <td>配置更新SQL</td>
+                <td>动态更新使用&lt;set&gt;标签</td>
+            </tr>
+            <tr>
+                <td>@Delete</td>
+                <td>配置删除SQL</td>
+                <td>推荐逻辑删除</td>
+            </tr>
+            <tr>
+                <td>@Param</td>
+                <td>参数绑定</td>
+                <td>多参数时必须使用</td>
+            </tr>
+            <tr>
+                <td>@Options</td>
+                <td>配置选项</td>
+                <td>主键策略、缓存配置</td>
+            </tr>
+        </table>
+        
+        <h3>8.2 常见问题与解决方案</h3>
+        <div class="note">
+            <p><strong>问题1：参数绑定失败</strong></p>
+            <p>错误信息：Parameter 'xxx' not found. Available parameters are [arg1, arg0, param1, param2]</p>
+            <p>解决方案：多参数方法必须使用@Param注解指定参数名</p>
+        </div>
+        
+        <div class="note">
+            <p><strong>问题2：获取自增主键失败</strong></p>
+            <p>错误信息：插入后对象ID为null</p>
+            <p>解决方案：使用@Options(useGeneratedKeys = true, keyProperty = "id")</p>
+        </div>
+        
+        <div class="note">
+            <p><strong>问题3：动态SQL标签不生效</strong></p>
+            <p>错误信息：SQL语法错误</p>
+            <p>解决方案：动态SQL必须使用&lt;script&gt;标签包裹</p>
+        </div>
+        
+        <h3>8.3 课后练习</h3>
+        <div class="tip">
+            <ol>
+                <li>创建学生表（Student），使用注解完成CRUD操作</li>
+                <li>实现根据用户年龄范围查询用户的功能</li>
+                <li>实现批量更新用户状态的功能</li>
+                <li>使用@Options注解获取自增主键，并验证主键值是否正确回填</li>
+                <li>实现逻辑删除功能，并编写相应的查询方法（过滤已删除数据）</li>
+            </ol>
+        </div>
+        
+        <hr style="margin-top: 50px;">
+        <p style="text-align: center; color: #999; font-size: 14px;">
+            Spring Core 教学课程 - 第02章 MyBatis注解开发 - 第1节
+        </p>
+    </div>
+</body>
+</html>

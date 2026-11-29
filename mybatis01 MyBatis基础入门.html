@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mybatis01 MyBatis 基础入门 - Java框架技术</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.8; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 10px; font-size: 26px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        h2 { color: #2980b9; border-left: 4px solid #3498db; padding-left: 15px; margin-top: 40px; font-size: 21px; }
+        h3 { color: #16a085; margin-top: 30px; font-size: 18px; }
+        h4 { color: #7f8c8d; margin-top: 20px; font-size: 16px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 18px 20px; border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+        pre code { font-family: 'Consolas', 'Monaco', monospace; font-size: 13.5px; }
+        code { font-family: 'Consolas', 'Monaco', monospace; background: #eef2f5; padding: 2px 6px; border-radius: 3px; color: #c0392b; font-size: 13.5px; }
+        pre code { background: transparent; padding: 0; color: inherit; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .tip { background: #d4edda; border-left: 4px solid #28a745; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .note-title { font-weight: bold; margin-bottom: 6px; }
+        .note .note-title { color: #2471a3; }
+        .warning .note-title { color: #9a7d0a; }
+        .tip .note-title { color: #1e7e34; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background: #3498db; color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        ul, ol { margin: 15px 0; padding-left: 30px; }
+        li { margin: 6px 0; }
+        .filepath { display: inline-block; background: #2c3e50; color: #7fe3a1; font-family: 'Consolas', 'Monaco', monospace; font-size: 12.5px; padding: 4px 10px; border-radius: 4px; margin: 12px 0 6px; word-break: break-all; }
+        .srcmap { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+        .srcmap ul { margin: 6px 0 0; }
+        .srcmap li { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; }
+        .badge { display: inline-block; background: #eaf3fb; color: #1a6fa8; border: 1px solid #bcd8ee; border-radius: 4px; font-size: 12px; padding: 1px 8px; margin-right: 6px; }
+        hr { border: none; border-top: 1px solid #e6e6e6; margin-top: 50px; }
+        .footer { text-align: center; color: #999; font-size: 13.5px; margin-top: 14px; }
+        /* —— 单页目录锚点 —— */
+        html { scroll-behavior: smooth; }
+        h2, h3 { scroll-margin-top: 20px; }
+        .toc { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 16px 22px; margin: 18px 0 26px; }
+        .toc-title { font-weight: bold; color: #2471a3; margin-bottom: 8px; }
+        .toc ol { columns: 2; column-gap: 36px; margin: 0; padding-left: 22px; }
+        .toc li { margin: 3px 0; break-inside: avoid; }
+        .toc a { color: #2471a3; text-decoration: none; font-size: 14px; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+<h1>mybatis01 · MyBatis 基础入门</h1>
+<div class="subtitle">课程代码 1960229 · Java框架技术 · 配套项目 <code>SpringSpringMVCMybatis</code>（MyBatis 3.5.15 + MySQL）　<span class="badge">学习时长 6 学时</span><span class="badge">实测环境 JDK 21 / MySQL 5.5.62</span></div>
+<div class="tip"><div class="note-title">📦 模块说明</div><p>本模块讲 MyBatis 的定位与核心组件，完整走通 <strong>XML 与注解两种开发方式</strong>：先讲执行原理与四大核心对象，再给可直接动手的配置与代码，最后附本机实测运行结果。</p><p>全部代码来自配套项目 <code>SpringSpringMVCMybatis</code>，包路径为 <code>com.mybatis01.xml</code> / <code>com.mybatis01.annotation</code>，配置与映射文件位于 <code>src/main/resources/mybatis01/</code>。文末「运行结果」为本机实跑输出，非示意。</p></div>
+<div class="toc"><div class="toc-title">🔖 本页目录</div><ol>
+<li><a href="#s1">模块概览：MyBatis 是什么、产出物、环境准备</a></li>
+<li><a href="#s2">实体类 User 与 user 表</a></li>
+<li><a href="#s3">核心流程：四步走与四大核心对象</a></li>
+<li><a href="#s4">mybatis-config.xml 主配置文件</a></li>
+<li><a href="#s5">XML 方式实现 CRUD</a></li>
+<li><a href="#s6">注解方式实现 CRUD</a></li>
+<li><a href="#s7">参数绑定与参数传递</a></li>
+<li><a href="#s8">主键回填</a></li>
+<li><a href="#s9">事务管理</a></li>
+<li><a href="#s10">Log4j 日志配置</a></li>
+<li><a href="#s11">运行结果（本机实测）</a></li>
+<li><a href="#s12">常见问题排查</a></li>
+<li><a href="#s13">小结与知识点清单</a></li>
+</ol></div>
+<h2 id="s1">一、模块概览</h2>
+<h3>1.1 MyBatis 是什么</h3>
+<p>MyBatis 是一个<strong>持久层框架</strong>，核心功能是 <strong>SQL 与 Java 对象之间的映射</strong>。</p>
+<ul><li><strong>不是</strong>全自动的 ORM（如 Hibernate），而是<strong>半自动</strong>映射工具</li><li>SQL 由开发者自己写，MyBatis 负责：参数绑定、结果集映射、事务管理</li><li>优点：SQL 可控、学习成本低、灵活度高</li><li>缺点：SQL 要自己写，XML/注解两套写法要维护</li></ul>
+<div class="note"><div class="note-title">📌 本模块要解决什么</div><p>mybatis01 是整套课程的第一个模块，只做一件事：<strong>用最原始的方式把 MyBatis 跑起来</strong>——手写 <code>mybatis-config.xml</code>、手写 Mapper、自己开关 <code>SqlSession</code>、自己提交事务。后面 mybatis02 之后的所有便利特性，都建立在这一步之上。</p></div>
+<h3>1.2 本模块产出物（项目源码清单）</h3>
+<div class="srcmap"><strong>📁 src/main/java —— 代码</strong><ul><li>com/mybatis01/entity/User.java　　　　　　← 实体类</li><li>com/mybatis01/xml/UserMapper.java　　　　← XML 方式的 Mapper 接口</li><li>com/mybatis01/xml/MybatisXmlDemo.java　　← XML 方式的运行入口（main）</li><li>com/mybatis01/annotation/UserMapper.java　　　　 ← 注解方式的 Mapper 接口</li><li>com/mybatis01/annotation/MybatisAnnotationDemo.java ← 注解方式的运行入口（main）</li></ul></div>
+<div class="srcmap"><strong>📁 src/main/resources —— 配置与映射</strong><ul><li>mybatis01/xml/mybatis-config.xml　　　　　　← XML 方式主配置</li><li>mybatis01/xml/mapper/UserMapper.xml　　　　← XML 映射文件（SQL 写在这里）</li><li>mybatis01/xml/log4j.properties　　　　　　　← XML 方式日志</li><li>mybatis01/annotation/mybatis-config.xml　　← 注解方式主配置（换 mappers 段）</li><li>mybatis01/annotation/log4j.properties　　　 ← 注解方式日志</li><li>common/db.properties　　　　　　　　　　　← 公共数据库配置</li></ul></div>
+<div class="srcmap"><strong>📁 sql —— 建表脚本</strong><ul><li>sql/User_db.sql　　← user 表（mybatis01/02/03 共用）</li></ul></div>
+<h3>1.3 环境准备（动手第 1 步）</h3>
+<h4>操作 1：建库建表</h4>
+<ol><li>登录 MySQL，创建库（<code>db.properties</code> 里写的库名是 <code>test</code>）：<pre><code>CREATE DATABASE IF NOT EXISTS test DEFAULT CHARSET utf8;
+USE test;</code></pre></li><li>执行项目里的 <span class="filepath">sql/User_db.sql</span>，建出 <code>user</code> 表并插入 5 条演示数据。</li><li>校验：<code>SELECT COUNT(*) FROM user;</code> 应返回 <code>5</code>。</li></ol>
+<span class="filepath">sql/User_db.sql</span>
+<p>这是项目当前的建表脚本（原文照录）：</p>
+<span class="badge">sql</span><pre><code>-- 用户表 —— mybatis01/02/03 模块使用
+-- 列名与代码一致：create_time / update_time（mybatis03 的 resultMap 映射这两列）
+CREATE TABLE `user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(255) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 演示友好数据：mybatis02/03 的示例查询 username LIKE &#x27;%zhang%&#x27;、email=&#x27;admin@test.com&#x27; 都能命中
+INSERT INTO `user` (`username`, `password`, `email`) VALUES
+(&#x27;zhangsan&#x27;, &#x27;123456&#x27;, &#x27;admin@test.com&#x27;),
+(&#x27;lisi&#x27;, &#x27;123456&#x27;, &#x27;lisi@test.com&#x27;),
+(&#x27;wangwu&#x27;, &#x27;123456&#x27;, &#x27;wangwu@test.com&#x27;),
+(&#x27;zhaoliu&#x27;, &#x27;123456&#x27;, &#x27;zhaoliu@test.com&#x27;),
+(&#x27;sunqi&#x27;, &#x27;123456&#x27;, &#x27;sunqi@test.com&#x27;);</code></pre>
+<div class="warning"><div class="note-title">⚠️ 实测坑：本机 MySQL 是 5.5.62，直接跑上面脚本会失败</div><p>上面的脚本要求 <strong>MySQL 5.7+</strong>。在 5.5 上会连续报三个错（本机已实测复现）：</p><ul><li><code>Invalid default value for 'create_time'</code> —— 5.6.5 以下 DATETIME 不支持 <code>DEFAULT CURRENT_TIMESTAMP</code></li><li><code>Invalid ON UPDATE clause for 'update_time'</code> —— 同上，DATETIME 的 <code>ON UPDATE</code> 也是 5.6.5+ 才有</li><li><code>Specified key was too long; max key length is 767 bytes</code> —— utf8mb4 下 <code>varchar(255)</code> 建唯一索引需要 1020 字节，超过 5.5/5.6 默认的 767 字节上限</li></ul><p><strong>5.5 兼容版建表语句</strong>（把字符集降到 utf8，两个时间列设为可空）——可直接复制执行：</p><pre><code>CREATE DATABASE IF NOT EXISTS test DEFAULT CHARSET utf8 COLLATE utf8_general_ci;
+USE test;
+
+CREATE TABLE `user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(255) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+INSERT INTO `user` (`username`, `password`, `email`) VALUES
+('zhangsan', '123456', 'admin@test.com'),
+('lisi', '123456', 'lisi@test.com'),
+('wangwu', '123456', 'wangwu@test.com'),
+('zhaoliu', '123456', 'zhaoliu@test.com'),
+('sunqi', '123456', 'sunqi@test.com');</code></pre><p>本页第 11 节的运行结果，就是在这套兼容表结构上跑出来的。</p></div>
+<h4>操作 2：确认数据源配置</h4>
+<span class="filepath">src/main/resources/common/db.properties</span>
+<p>所有模块共用这一份。<code>jdbc.password</code> 默认留空，改成本机 MySQL 的密码。</p>
+<span class="badge">properties</span><pre><code># 公共数据库配置（所有章节共用）
+jdbc.driver=com.mysql.cj.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/test?useSSL=false&amp;serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=UTF-8
+jdbc.username=root
+jdbc.password=</code></pre>
+<h4>操作 3：核对 pom.xml 依赖</h4>
+<p>mybatis01 需要三个依赖：</p>
+<table><thead><tr><th>依赖</th><th>版本</th><th>用途</th></tr></thead><tbody><tr><td><code>org.mybatis:mybatis</code></td><td>3.5.15</td><td>MyBatis 核心</td></tr><tr><td><code>com.mysql:mysql-connector-j</code></td><td>8.0.33</td><td>MySQL 驱动（注意不是老的 <code>mysql:mysql-connector-java</code>）</td></tr><tr><td><code>log4j:log4j</code></td><td>1.2.17</td><td>SQL 日志输出</td></tr></tbody></table>
+<h2 id="s2">二、实体类 User 与 user 表</h2>
+<p>实体类字段要和表列一一对应。项目开启了 <code>mapUnderscoreToCamelCase</code>，所以 <code>create_time</code> 能自动映射到 <code>createTime</code>，不用手写 <code>resultMap</code>。</p>
+<span class="filepath">src/main/java/com/mybatis01/entity/User.java</span>
+<p>实体类必须满足两个条件，否则 MyBatis 封装结果集会失败：<strong>① 有参/无参构造 ② 每个字段有 getter/setter</strong>。</p>
+<span class="badge">java</span><pre><code>package com.mybatis01.entity;
+
+import java.io.Serializable;
+import java.util.Date;
+
+public class User implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer id;
+    private String username;
+    private String password;
+    private String email;
+    private Date createTime;
+    private Date updateTime;
+
+    public User() {
+    }
+
+    public User(String username, String password, String email) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+    }
+
+    public User(Integer id, String username, String password, String email) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.email = email;
+    }
+
+    public User(Integer id, String username, String password, String email, Date createTime, Date updateTime) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.email = email;
+        this.createTime = createTime;
+        this.updateTime = updateTime;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Date getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(Date createTime) {
+        this.createTime = createTime;
+    }
+
+    public Date getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(Date updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    @Override
+    public String toString() {
+        return &quot;User{&quot; +
+                &quot;id=&quot; + id +
+                &quot;, username=&#x27;&quot; + username + &#x27;\&#x27;&#x27; +
+                &quot;, password=&#x27;&quot; + password + &#x27;\&#x27;&#x27; +
+                &quot;, email=&#x27;&quot; + email + &#x27;\&#x27;&#x27; +
+                &quot;, createTime=&quot; + createTime +
+                &quot;, updateTime=&quot; + updateTime +
+                &#x27;}&#x27;;
+    }
+}</code></pre>
+<table><thead><tr><th>表字段</th><th>Java 属性</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td>id</td><td>id</td><td>Integer</td><td>主键，AUTO_INCREMENT</td></tr><tr><td>username</td><td>username</td><td>String</td><td>唯一索引</td></tr><tr><td>password</td><td>password</td><td>String</td><td>—</td></tr><tr><td>email</td><td>email</td><td>String</td><td>唯一索引</td></tr><tr><td>create_time</td><td>createTime</td><td>Date</td><td>靠驼峰映射自动对应</td></tr><tr><td>update_time</td><td>updateTime</td><td>Date</td><td>靠驼峰映射自动对应</td></tr></tbody></table>
+<h2 id="s3">三、核心流程：四步走与四大核心对象</h2>
+<h3>3.1 使用 MyBatis 的四步流程</h3>
+<p>不管是 XML 方式还是注解方式，<strong>这四步完全一样</strong>。这是本模块最重要的一张图：</p>
+<span class="badge">text</span><pre><code>┌──────────────────────────────────────────────────────────────────────┐
+│ 第1步：加载主配置文件                                                  │
+│   InputStream is = Resources.getResourceAsStream(&quot;mybatis-config.xml&quot;); │
+├──────────────────────────────────────────────────────────────────────┤
+│ 第2步：构建 SqlSessionFactory                                          │
+│   SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);│
+│   ★ 重量级、线程安全、全局单例                                          │
+├──────────────────────────────────────────────────────────────────────┤
+│ 第3步：打开 SqlSession                                                 │
+│   SqlSession sqlSession = factory.openSession();                       │
+│   ★ 轻量级、非线程安全、用完必须 close()                                │
+│   ★ 默认手动提交事务，增删改后必须 commit()                             │
+├──────────────────────────────────────────────────────────────────────┤
+│ 第4步：获取 Mapper 代理对象                                             │
+│   UserMapper mapper = sqlSession.getMapper(UserMapper.class);          │
+│   ★ 接口本身无实现类，MyBatis 用 JDK 动态代理自动生成                    │
+└──────────────────────────────────────────────────────────────────────┘</code></pre>
+<h3>3.2 四大核心对象</h3>
+<table><thead><tr><th>对象</th><th>作用</th><th>生命周期</th><th>线程安全</th></tr></thead><tbody><tr><td><code>Configuration</code></td><td>全局配置对象，加载 mybatis-config.xml 生成</td><td>常驻</td><td>✅</td></tr><tr><td><code>SqlSessionFactory</code></td><td>生产 SqlSession 的工厂</td><td>常驻（应用级单例）</td><td>✅</td></tr><tr><td><code>SqlSession</code></td><td>数据库会话（连接 + 事务）</td><td>请求级别，用完即关</td><td>❌</td></tr><tr><td>Mapper Proxy</td><td>真正执行 SQL 的代理对象</td><td>方法级别，随会话失效</td><td>❌</td></tr></tbody></table>
+<div class="warning"><div class="note-title">⚠️ 三个高频错误</div><ul><li><strong>把 SqlSession 写成类的静态字段</strong>——它不是线程安全的，内部持有 Connection 和执行器状态，必须「一个方法内开、一个方法内关」。</li><li><strong>增删改后忘记 commit()</strong>——<code>openSession()</code> 默认是手动事务，不提交则数据不会落库（但同会话内查询能看到，很有迷惑性）。</li><li><strong>Mapper 方法名和 SQL 的 id 不一致</strong>——报错是 <code>BindingException: Invalid bound statement (not found)</code>，不是「找不到方法」。</li></ul></div>
+<div class="note"><div class="note-title">📌 为什么 Mapper 接口不用写实现类</div><p>接口全限定名 → XML 的 <code>namespace</code>，方法名 → XML 标签的 <code>id</code>，两者唯一确定一条 SQL。<code>getMapper()</code> 返回的 JDK 动态代理拦下每次方法调用，去 <code>Configuration</code> 里查对应的 <code>MappedStatement</code> 并执行。所以<strong>接口改了方法名，XML 的 id 必须同步改</strong>。</p></div>
+<h2 id="s4">四、mybatis-config.xml 主配置文件</h2>
+<p>骨架固定是五段：<code>properties</code> → <code>settings</code> → <code>typeAliases</code> → <code>environments</code> → <code>mappers</code>。位置：<code>src/main/resources/mybatis01/xml/</code>。</p>
+<span class="filepath">src/main/resources/mybatis01/xml/mybatis-config.xml</span>
+<p>XML 方式的主配置（原文照录）：</p>
+<span class="badge">xml</span><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC &quot;-//mybatis.org//DTD Config 3.0//EN&quot;
+        &quot;http://mybatis.org/dtd/mybatis-3-config.dtd&quot;&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource=&quot;common/db.properties&quot;/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name=&quot;logImpl&quot; value=&quot;LOG4J&quot;/&gt;
+        &lt;setting name=&quot;mapUnderscoreToCamelCase&quot; value=&quot;true&quot;/&gt;
+    &lt;/settings&gt;
+
+    &lt;typeAliases&gt;
+        &lt;typeAlias type=&quot;com.mybatis01.entity.User&quot; alias=&quot;User&quot;/&gt;
+    &lt;/typeAliases&gt;
+
+    &lt;environments default=&quot;development&quot;&gt;
+        &lt;environment id=&quot;development&quot;&gt;
+            &lt;transactionManager type=&quot;JDBC&quot;/&gt;
+            &lt;dataSource type=&quot;POOLED&quot;&gt;
+                &lt;property name=&quot;driver&quot; value=&quot;${jdbc.driver}&quot;/&gt;
+                &lt;property name=&quot;url&quot; value=&quot;${jdbc.url}&quot;/&gt;
+                &lt;property name=&quot;username&quot; value=&quot;${jdbc.username}&quot;/&gt;
+                &lt;property name=&quot;password&quot; value=&quot;${jdbc.password}&quot;/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper resource=&quot;mybatis01/xml/mapper/UserMapper.xml&quot;/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<h3>4.1 配置节点说明</h3>
+<table><thead><tr><th>节点</th><th>作用</th></tr></thead><tbody><tr><td><code>&lt;properties&gt;</code></td><td>引入外部 .properties 文件，用 <code>${key}</code> 占位</td></tr><tr><td><code>&lt;settings&gt;</code></td><td>全局开关，如日志实现、驼峰映射</td></tr><tr><td><code>&lt;typeAliases&gt;</code></td><td>给全限定类名起别名，简化 XML 书写</td></tr><tr><td><code>&lt;environments&gt;</code></td><td>数据库环境配置（可配多套，default 选默认）</td></tr><tr><td><code>&lt;transactionManager type="JDBC"/&gt;</code></td><td>使用 JDBC 原生事务，交给 <code>SqlSession.commit()</code> 控制</td></tr><tr><td><code>&lt;dataSource type="POOLED"/&gt;</code></td><td>使用 MyBatis 自带连接池</td></tr><tr><td><code>&lt;mappers&gt;</code></td><td>注册 Mapper：XML 用 <code>resource</code>，注解用 <code>class</code> 或 <code>package</code></td></tr></tbody></table>
+<h3>4.2 本模块用到的两个 settings</h3>
+<table><thead><tr><th>setting</th><th>值</th><th>作用</th></tr></thead><tbody><tr><td><code>logImpl</code></td><td>LOG4J</td><td>指定日志实现，控制台才能打印 SQL</td></tr><tr><td><code>mapUnderscoreToCamelCase</code></td><td>true</td><td>下划线列名自动映射到驼峰属性，省掉 resultMap</td></tr></tbody></table>
+<h3>4.3 dataSource 的两个内置类型</h3>
+<table><thead><tr><th>type</th><th>说明</th></tr></thead><tbody><tr><td><code>UNPOOLED</code></td><td>不使用连接池，每次新建连接（教学观察连接开销用）</td></tr><tr><td><code>POOLED</code></td><td>MyBatis 自带连接池，<strong>mybatis01 使用</strong></td></tr></tbody></table>
+<div class="tip"><div class="note-title">✅ 别名写了为什么 SQL 里还能用全限定名</div><p>本模块的 <code>UserMapper.xml</code> 里 <code>resultType</code> 写的是 <code>com.mybatis01.entity.User</code> 全限定名，虽然配置了 <code>alias="User"</code> 也没用别名。两种写法都合法——别名只是为了少打字，<strong>别名存在不等于必须用</strong>，真实项目里常因可读性反而写全限定名。</p></div>
+<h2 id="s5">五、XML 方式实现 CRUD</h2>
+<p>XML 方式把 SQL 从 Java 里彻底拎出来，一个接口配一个 <code>.xml</code>。本模块的 XML 版覆盖 8 个方法：<code>findAll / findById / findByUsername / findByMap / findCount / insert / updateById / deleteById</code>。</p>
+<h3>5.1 定义 Mapper 接口</h3>
+<span class="filepath">src/main/java/com/mybatis01/xml/UserMapper.java</span>
+<p>接口只声明方法签名，不写 SQL；每个方法的注释就是该知识点的要点：</p>
+<span class="badge">java</span><pre><code>package com.mybatis01.xml;
+
+import com.mybatis01.entity.User;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MyBatis Mapper 接口 —— XML 方式
+ *
+ * ==========================================
+ * 【核心知识点】
+ * ==========================================
+ *
+ * 1. Mapper 接口本质
+ *    - Mapper 接口没有实现类，MyBatis 在运行时通过 JDK 动态代理自动生成实现
+ *    - 接口方法签名 必须 与 XML 中的 SQL 定义一一对应
+ *    - 对应规则：XML 的 namespace = 接口全限定名，XML 的 id = 方法名
+ *
+ * 2. 参数传递的三种方式
+ *    - 单个参数（Java 基本类型/String）：直接写，XML 中用 #{任意名} 或 #{_parameter}
+ *    - 多个参数：必须用 @Param(&quot;别名&quot;) 标注，XML 中用 #{别名}
+ *    - 复杂参数（POJO / Map）：XML 中直接用 #{属性名} 或 #{map的key}
+ *
+ * 3. 返回值处理
+ *    - 查询单条：返回对象（User）或基本类型（int/String）
+ *    - 查询多条：返回 List&lt;T&gt;，MyBatis 自动将每条记录转为对象再装入集合
+ *    - 增删改：返回 int（受影响行数）
+ *
+ * 4. XML 映射文件位置：resources/mybatis01/xml/mapper/UserMapper.xml
+ */
+public interface UserMapper {
+
+    /**
+     * 查询所有用户
+     * 【知识点】无参方法 → XML 中 SQL 不需要 parameterType
+     */
+    List&lt;User&gt; findAll();
+
+    /**
+     * 根据 ID 查询单个用户
+     * 【知识点】@Param(&quot;id&quot;) 显式指定参数名 → XML 中必须写 #{id}
+     *           如果不写 @Param，多参数时 MyBatis 默认名是 #{param1}、#{param2}
+     */
+    User findById(@Param(&quot;id&quot;) Integer id);
+
+    /**
+     * 根据用户名模糊查询（LIKE）
+     * 【知识点】模糊查询三种写法：
+     *           ① Java 层拼接：username 传入 &quot;%zhang%&quot;，XML 写 WHERE username LIKE #{username}
+     *           ② XML 中 CONCAT：WHERE username LIKE CONCAT(&#x27;%&#x27;, #{username}, &#x27;%&#x27;)
+     *           ③ XML 中字符串拼接：WHERE username LIKE &#x27;%${username}%&#x27;（有 SQL 注入风险！）
+     */
+    List&lt;User&gt; findByUsername(@Param(&quot;username&quot;) String username);
+
+    /**
+     * 多条件查询（使用 Map 传参）
+     * 【知识点】Map 作为参数 → XML 中 #{key} 取对应值
+     *           适合条件不固定、参数数量多的场景
+     */
+    List&lt;User&gt; findByMap(Map&lt;String, Object&gt; map);
+
+    /**
+     * 聚合函数查询
+     * 【知识点】resultType 写 java.lang.Integer / int 即可
+     *           聚合函数返回的是单行单列，MyBatis 自动转换
+     */
+    int findCount();
+
+    /**
+     * 插入用户（含主键回填）
+     * 【知识点】主键回填必须同时配置：
+     *           ① XML：useGeneratedKeys=&quot;true&quot; keyProperty=&quot;id&quot;
+     *           ② 数据库表 id 列自增（AUTO_INCREMENT）
+     *           插入成功后，入参 user.getId() 就能拿到数据库生成的主键值
+     */
+    int insert(User user);
+
+    /**
+     * 根据 ID 更新用户
+     * 【知识点】POJO 传参 → XML 中 #{属性名} 直接取字段值
+     */
+    int updateById(User user);
+
+    /**
+     * 根据 ID 删除用户
+     * 【知识点】@Param(&quot;id&quot;) 指定参数名
+     *           XML 中 parameterType 写 java.lang.Integer 或不写（可推断）
+     */
+    int deleteById(@Param(&quot;id&quot;) Integer id);
+}</code></pre>
+<h3>5.2 编写 UserMapper.xml</h3>
+<p>位置固定在 <code>src/main/resources/mybatis01/xml/mapper/UserMapper.xml</code>，<code>namespace</code> 必须等于接口全限定名。</p>
+<span class="filepath">src/main/resources/mybatis01/xml/mapper/UserMapper.xml</span>
+<span class="badge">xml</span><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC &quot;-//mybatis.org//DTD Mapper 3.0//EN&quot;
+        &quot;http://mybatis.org/dtd/mybatis-3-mapper.dtd&quot;&gt;
+
+&lt;mapper namespace=&quot;com.mybatis01.xml.UserMapper&quot;&gt;
+
+    &lt;select id=&quot;findAll&quot; resultType=&quot;com.mybatis01.entity.User&quot;&gt;
+        SELECT * FROM user
+    &lt;/select&gt;
+
+    &lt;select id=&quot;findById&quot; parameterType=&quot;java.lang.Integer&quot; resultType=&quot;com.mybatis01.entity.User&quot;&gt;
+        SELECT * FROM user WHERE id = #{id}
+    &lt;/select&gt;
+
+    &lt;select id=&quot;findByUsername&quot; parameterType=&quot;java.lang.String&quot; resultType=&quot;com.mybatis01.entity.User&quot;&gt;
+        SELECT * FROM user WHERE username LIKE CONCAT(&#x27;%&#x27;, #{username}, &#x27;%&#x27;)
+    &lt;/select&gt;
+
+    &lt;select id=&quot;findByMap&quot; parameterType=&quot;Map&quot; resultType=&quot;com.mybatis01.entity.User&quot;&gt;
+        SELECT * FROM user WHERE password = #{password} OR username = #{username}
+    &lt;/select&gt;
+
+    &lt;select id=&quot;findCount&quot; resultType=&quot;java.lang.Integer&quot;&gt;
+        SELECT COUNT(*) FROM user
+    &lt;/select&gt;
+
+    &lt;insert id=&quot;insert&quot; parameterType=&quot;com.mybatis01.entity.User&quot; useGeneratedKeys=&quot;true&quot; keyProperty=&quot;id&quot;&gt;
+        INSERT INTO user(username, password, email)
+        VALUES(#{username}, #{password}, #{email})
+    &lt;/insert&gt;
+
+    &lt;update id=&quot;updateById&quot; parameterType=&quot;com.mybatis01.entity.User&quot;&gt;
+        UPDATE user
+        SET username = #{username},
+            password = #{password},
+            email = #{email}
+        WHERE id = #{id}
+    &lt;/update&gt;
+
+    &lt;delete id=&quot;deleteById&quot; parameterType=&quot;java.lang.Integer&quot;&gt;
+        DELETE FROM user WHERE id = #{id}
+    &lt;/delete&gt;
+
+&lt;/mapper&gt;</code></pre>
+<h3>5.3 XML 映射文件规则</h3>
+<table><thead><tr><th>规则</th><th>说明</th></tr></thead><tbody><tr><td><code>namespace</code></td><td><strong>必须</strong>等于 Mapper 接口的全限定类名</td></tr><tr><td><code>id</code></td><td><strong>必须</strong>等于接口中对应的方法名</td></tr><tr><td><code>resultType</code></td><td>返回值类型，写别名或全限定类名</td></tr><tr><td><code>parameterType</code></td><td>入参类型，<strong>可以省略</strong>（MyBatis 能从接口签名推断）</td></tr><tr><td><code>#{}</code></td><td>参数占位符，MyBatis 自动做预编译</td></tr></tbody></table>
+<div class="warning"><div class="note-title">⚠️ 接口方法上有 @Param、XML 里就得跟着写</div><p>本模块的接口方法大多是 <code>findById(@Param("id") Integer id)</code>，所以 XML 里只能写 <code>#{id}</code>。<strong>一旦用了 <code>@Param</code>，参数名就被固定</strong>，写 <code>#{userId}</code> 会直接抛 <code>BindingException</code>。</p></div>
+<h3>5.4 运行入口 MybatisXmlDemo</h3>
+<p>纯 Java 程序，不依赖 Tomcat，直接跑 <code>main</code>：</p>
+<span class="filepath">src/main/java/com/mybatis01/xml/MybatisXmlDemo.java</span>
+<span class="badge">java</span><pre><code>package com.mybatis01.xml;
+
+import com.mybatis01.entity.User;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MyBatis 基础 CRUD —— XML 方式 完整示例
+ *
+ * ==========================================
+ * 【核心知识点：MyBatis 使用的四步流程】
+ * ==========================================
+ *
+ * 第1步：读取主配置文件 → 得到 InputStream
+ *   Resources.getResourceAsStream(&quot;路径&quot;)
+ *    - 路径默认从 classpath (src/main/resources) 开始
+ *    - 也可以写绝对路径，但不推荐
+ *
+ * 第2步：创建 SqlSessionFactory（重量级，整个应用只需要一个）
+ *   new SqlSessionFactoryBuilder().build(inputStream)
+ *    - SqlSessionFactory 是线程安全的，建议单例
+ *    - 创建过程会解析 mybatis-config.xml 和所有 Mapper XML
+ *
+ * 第3步：打开 SqlSession（轻量级，每次使用都新建）
+ *   factory.openSession()
+ *    - SqlSession 不是线程安全的，不能共享！
+ *    - 默认开启手动提交事务，增删改后必须 commit()
+ *    - 可以传 true 改为自动提交：factory.openSession(true)
+ *
+ * 第4步：获取 Mapper 接口的代理对象
+ *   sqlSession.getMapper(UserMapper.class)
+ *    - MyBatis 通过 JDK 动态代理自动生成接口实现类
+ *    - 代理对象拦截所有方法调用，交给 SqlSession 执行对应的 SQL
+ *
+ * ==========================================
+ * 【事务管理】
+ * ==========================================
+ *   sqlSession.commit()   → 提交事务
+ *   sqlSession.rollback() → 回滚事务
+ *   sqlSession.close()    → 关闭连接（finally 中执行，或 try-with-resources）
+ */
+public class MybatisXmlDemo {
+
+    public static void main(String[] args) throws Exception {
+        System.out.println(&quot;==============================================&quot;);
+        System.out.println(&quot;   MyBatis 基础 CRUD - XML 配置 + XML 映射&quot;);
+        System.out.println(&quot;==============================================\n&quot;);
+
+        // ===== 第1步：加载主配置文件 =====
+        // Resources 是 MyBatis 提供的类路径资源加载工具
+        // 参数是相对于 classpath（即 src/main/resources）的路径
+        InputStream is = Resources.getResourceAsStream(&quot;mybatis01/xml/mybatis-config.xml&quot;);
+
+        // ===== 第2步：构建 SqlSessionFactory =====
+        // SqlSessionFactory 是 MyBatis 的核心入口，线程安全，整个项目一个实例就够
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+
+        // ===== 第3步：打开 SqlSession =====
+        // SqlSession 相当于一个数据库会话，非线程安全，用完必须 close
+        // 默认 openSession() 开启手动事务提交
+        SqlSession sqlSession = factory.openSession();
+
+        // ===== 第4步：获取 Mapper 代理对象 =====
+        // 接口本身没有实现类，MyBatis 在运行时用 JDK 动态代理自动生成
+        // 代理对象会拦截每一个方法调用，根据方法名匹配 XML 中对应的 SQL
+        UserMapper mapper = sqlSession.getMapper(UserMapper.class);
+
+        // ========== 开始执行 CRUD ==========
+
+        System.out.println(&quot;===== 1. 查询所有 =====&quot;);
+        // 无参数查询 → XML 中不需要 parameterType
+        List&lt;User&gt; list = mapper.findAll();
+        for (User u : list) System.out.println(&quot;  -&gt; &quot; + u);
+        System.out.println(&quot;  共 &quot; + list.size() + &quot; 条&quot;);
+
+        System.out.println(&quot;\n===== 2. 根据 ID 查询 =====&quot;);
+        // 单个参数 → XML 中 #{id} 对应 @Param(&quot;id&quot;) 指定的名字
+        User u1 = mapper.findById(1);
+        System.out.println(&quot;  -&gt; &quot; + u1);
+
+        System.out.println(&quot;\n===== 3. 用户名模糊查询 =====&quot;);
+        // LIKE 模糊匹配 → XML 中用 CONCAT(&#x27;%&#x27;, #{username}, &#x27;%&#x27;) 拼接通配符
+        List&lt;User&gt; likeList = mapper.findByUsername(&quot;zhang&quot;);
+        for (User u : likeList) System.out.println(&quot;  -&gt; &quot; + u);
+
+        System.out.println(&quot;\n===== 4. Map 多条件查询 =====&quot;);
+        // Map 作为参数 → XML 中 #{key} 取出 map 对应 value
+        // 适合参数数量不固定的场景
+        Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();
+        map.put(&quot;username&quot;, &quot;zhangsan&quot;);
+        map.put(&quot;password&quot;, &quot;pass111&quot;);
+        List&lt;User&gt; mapList = mapper.findByMap(map);
+        for (User u : mapList) System.out.println(&quot;  -&gt; &quot; + u);
+
+        System.out.println(&quot;\n===== 5. 聚合函数 COUNT(*) =====&quot;);
+        // 返回 int → XML 中 resultType=&quot;java.lang.Integer&quot; 或不写
+        int count = mapper.findCount();
+        System.out.println(&quot;  -&gt; user 表共 &quot; + count + &quot; 条记录&quot;);
+
+        System.out.println(&quot;\n===== 6. 插入（含主键回填） =====&quot;);
+        // POJO 传参 → XML 中 #{username} 等直接取属性
+        User insert = new User();
+        insert.setUsername(&quot;xml_test_&quot; + System.currentTimeMillis());
+        insert.setPassword(&quot;123456&quot;);
+        insert.setEmail(&quot;xml_test@qq.com&quot;);
+        int rows = mapper.insert(insert);
+        // 【重点】增删改操作必须手动 commit()，否则不会写入数据库！
+        sqlSession.commit();
+        // XML 中 useGeneratedKeys=&quot;true&quot; keyProperty=&quot;id&quot; 配置后
+        // 插入成功，主键会自动回写到入参对象的 id 属性中
+        System.out.println(&quot;  影响行数: &quot; + rows + &quot;  自增主键: &quot; + insert.getId());
+
+        System.out.println(&quot;\n===== 7. 更新 =====&quot;);
+        User update = new User();
+        update.setId(insert.getId());
+        update.setUsername(&quot;xml_updated&quot;);
+        update.setPassword(&quot;newpass&quot;);
+        update.setEmail(&quot;updated@qq.com&quot;);
+        rows = mapper.updateById(update);
+        sqlSession.commit();
+        System.out.println(&quot;  影响行数: &quot; + rows);
+
+        System.out.println(&quot;\n===== 8. 删除 =====&quot;);
+        rows = mapper.deleteById(insert.getId());
+        sqlSession.commit();
+        System.out.println(&quot;  影响行数: &quot; + rows);
+
+        // ===== 关闭 SqlSession，释放连接 =====
+        // 实际项目中建议放在 finally 块，或用 try-with-resources
+        sqlSession.close();
+
+        System.out.println(&quot;\n==============================================&quot;);
+        System.out.println(&quot;   全部 XML 方式 CRUD 执行完毕&quot;);
+        System.out.println(&quot;==============================================&quot;);
+    }
+}</code></pre>
+<h2 id="s6">六、注解方式实现 CRUD</h2>
+<p>注解方式把 SQL 写回接口方法上，<strong>不需要 XML 映射文件</strong>。四步流程一样，唯一的差别在主配置的 <code>&lt;mappers&gt;</code> 段。</p>
+<h3>6.1 主配置的差别：用包扫描代替 resource</h3>
+<p>两种注册写法（本模块用的是包扫描）：</p>
+<span class="badge">xml</span><pre><code>&lt;mappers&gt;
+    &lt;!-- 方式1：指定单个接口类 --&gt;
+    &lt;mapper class=&quot;com.mybatis01.annotation.UserMapper&quot;/&gt;
+    &lt;!-- 方式2：包扫描（本模块使用，自动扫描包下所有带 @Select/@Insert 等注解的接口） --&gt;
+    &lt;package name=&quot;com.mybatis01.annotation&quot;/&gt;
+&lt;/mappers&gt;</code></pre>
+<p>注解方式完整的主配置文件：</p>
+<span class="filepath">src/main/resources/mybatis01/annotation/mybatis-config.xml</span>
+<span class="badge">xml</span><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC &quot;-//mybatis.org//DTD Config 3.0//EN&quot;
+        &quot;http://mybatis.org/dtd/mybatis-3-config.dtd&quot;&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource=&quot;common/db.properties&quot;/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name=&quot;logImpl&quot; value=&quot;LOG4J&quot;/&gt;
+        &lt;setting name=&quot;mapUnderscoreToCamelCase&quot; value=&quot;true&quot;/&gt;
+    &lt;/settings&gt;
+
+    &lt;typeAliases&gt;
+        &lt;typeAlias type=&quot;com.mybatis01.entity.User&quot; alias=&quot;User&quot;/&gt;
+    &lt;/typeAliases&gt;
+
+    &lt;environments default=&quot;development&quot;&gt;
+        &lt;environment id=&quot;development&quot;&gt;
+            &lt;transactionManager type=&quot;JDBC&quot;/&gt;
+            &lt;dataSource type=&quot;POOLED&quot;&gt;
+                &lt;property name=&quot;driver&quot; value=&quot;${jdbc.driver}&quot;/&gt;
+                &lt;property name=&quot;url&quot; value=&quot;${jdbc.url}&quot;/&gt;
+                &lt;property name=&quot;username&quot; value=&quot;${jdbc.username}&quot;/&gt;
+                &lt;property name=&quot;password&quot; value=&quot;${jdbc.password}&quot;/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;package name=&quot;com.mybatis01.annotation&quot;/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<h3>6.2 带注解的 Mapper 接口</h3>
+<span class="filepath">src/main/java/com/mybatis01/annotation/UserMapper.java</span>
+<p>SQL 直接写在注解里，其余用法和 XML 版一模一样：</p>
+<span class="badge">java</span><pre><code>package com.mybatis01.annotation;
+
+import com.mybatis01.entity.User;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MyBatis Mapper 接口 —— 注解方式
+ *
+ * ==========================================
+ * 【核心知识点：5 种常用注解】
+ * ==========================================
+ *
+ *   @Select(&quot;SQL语句&quot;)       → 查询
+ *   @Insert(&quot;SQL语句&quot;)       → 插入
+ *   @Update(&quot;SQL语句&quot;)       → 更新
+ *   @Delete(&quot;SQL语句&quot;)       → 删除
+ *   @Results + @Result       → 复杂结果映射（等价于 XML 中的 resultMap）
+ *
+ *   @Options                 → 附加选项（主键回填、超时、批量操作等）
+ *   @Param(&quot;别名&quot;)            → 指定参数在 SQL 中的名字
+ *
+ * ==========================================
+ * 【注解方式 vs XML 方式 对比】
+ * ==========================================
+ *
+ *   注解方式：
+ *     + 简单直观，一个文件搞定
+ *     + SQL 与 Java 代码紧耦合，方便查看
+ *     - SQL 写死在 Java 中，修改 SQL 需要重新编译
+ *     - 复杂 SQL（动态 SQL、多表关联）用注解非常别扭
+ *     - 适合简单的单表 CRUD
+ *
+ *   XML 方式：
+ *     + SQL 与 Java 代码解耦，修改 SQL 不用重新编译
+ *     + 支持动态 SQL（&lt;if&gt; &lt;where&gt; &lt;set&gt; &lt;foreach&gt; 等标签）
+ *     + 复杂查询、多表关联、resultMap 映射功能强大
+ *     - 两个文件维护，略有分散
+ *     - 适合中大型项目、复杂 SQL 场景
+ *
+ * ==========================================
+ * 【参数绑定】
+ * ==========================================
+ *
+ *   #{} → 预编译参数占位符（PreparedStatement 的 ?），
+ *         自动类型转换、防止 SQL 注入 ✅ 本模块所有方法统一使用
+ *   #{} vs ${} 的完整对比与注入演示 → 见 mybatis02
+ */
+public interface UserMapper {
+
+    /**
+     * 查询所有
+     * @Select 等价于 XML 中的 &lt;select&gt; 标签
+     * resultType 由方法返回类型自动推断 → List&lt;User&gt;
+     */
+    @Select(&quot;SELECT * FROM user&quot;)
+    List&lt;User&gt; findAll();
+
+    /**
+     * 根据 ID 查询单个
+     * @Param(&quot;id&quot;) 让 #{id} 可以正确绑定到参数
+     * 如果没有 @Param，多参数方法 MyBatis 默认用 param1、param2
+     */
+    @Select(&quot;SELECT * FROM user WHERE id = #{id}&quot;)
+    User findById(@Param(&quot;id&quot;) Integer id);
+
+    /**
+     * 用户名模糊查询
+     * CONCAT(&#x27;%&#x27;, #{username}, &#x27;%&#x27;) 是 MySQL 原生字符串拼接函数
+     * 也可以用注解方式的 SQL 字符串拼接：&#x27;%&#x27; || #{username} || &#x27;%&#x27;（部分数据库）
+     */
+    @Select(&quot;SELECT * FROM user WHERE username LIKE CONCAT(&#x27;%&#x27;, #{username}, &#x27;%&#x27;)&quot;)
+    List&lt;User&gt; findByUsername(@Param(&quot;username&quot;) String username);
+
+    /**
+     * Map 多条件查询
+     * Map 的 key 直接对应 #{xxx} 中的名字
+     * 不需要 @Param 注解，Map 本身就是一个命名空间
+     */
+    @Select(&quot;SELECT * FROM user WHERE password = #{password} OR username = #{username}&quot;)
+    List&lt;User&gt; findByMap(Map&lt;String, Object&gt; map);
+
+    /**
+     * 聚合函数
+     * 返回值 int 由 @Select 自动映射
+     */
+    @Select(&quot;SELECT COUNT(*) FROM user&quot;)
+    int findCount();
+
+    /**
+     * 插入 + 主键回填
+     * @Insert 的 SQL 写在注解里
+     * @Options(useGeneratedKeys = true, keyProperty = &quot;id&quot;)
+     *   → 告诉 MyBatis 使用 JDBC getGeneratedKeys() 取回自增主键
+     *   → 取回后赋值给 User 对象的 id 属性
+     * 两者结合等价于 XML 中的：
+     *   &lt;insert id=&quot;insert&quot; useGeneratedKeys=&quot;true&quot; keyProperty=&quot;id&quot;&gt;
+     */
+    @Insert(&quot;INSERT INTO user(username, password, email) VALUES(#{username}, #{password}, #{email})&quot;)
+    @Options(useGeneratedKeys = true, keyProperty = &quot;id&quot;)
+    int insert(User user);
+
+    /**
+     * 更新
+     * POJO 传参 → 直接 #{属性名}
+     */
+    @Update(&quot;UPDATE user SET username = #{username}, password = #{password}, email = #{email} WHERE id = #{id}&quot;)
+    int updateById(User user);
+
+    /**
+     * 删除
+     */
+    @Delete(&quot;DELETE FROM user WHERE id = #{id}&quot;)
+    int deleteById(@Param(&quot;id&quot;) Integer id);
+}</code></pre>
+<h3>6.3 常用注解</h3>
+<table><thead><tr><th>注解</th><th>作用</th><th>等价于 XML</th></tr></thead><tbody><tr><td><code>@Select("SQL")</code></td><td>查询</td><td><code>&lt;select&gt;</code></td></tr><tr><td><code>@Insert("SQL")</code></td><td>插入</td><td><code>&lt;insert&gt;</code></td></tr><tr><td><code>@Update("SQL")</code></td><td>更新</td><td><code>&lt;update&gt;</code></td></tr><tr><td><code>@Delete("SQL")</code></td><td>删除</td><td><code>&lt;delete&gt;</code></td></tr><tr><td><code>@Param("别名")</code></td><td>指定参数在 SQL 中的名字</td><td>无对应，XML 用 parameterType</td></tr><tr><td><code>@Options(...)</code></td><td>附加选项（主键回填、超时等）</td><td>XML 标签上的属性</td></tr><tr><td><code>@Results / @Result</code></td><td>复杂结果映射</td><td><code>&lt;resultMap&gt;</code></td></tr></tbody></table>
+<h3>6.4 运行入口 MybatisAnnotationDemo</h3>
+<span class="filepath">src/main/java/com/mybatis01/annotation/MybatisAnnotationDemo.java</span>
+<span class="badge">java</span><pre><code>package com.mybatis01.annotation;
+
+import com.mybatis01.entity.User;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * MyBatis 基础 CRUD —— XML 配置 + 注解 SQL 方式
+ *
+ * ==========================================
+ * 【注解方式 vs XML 方式：使用流程完全相同】
+ * ==========================================
+ *
+ *   第1步：Resources.getResourceAsStream(&quot;mybatis-config.xml&quot;)   ← 一样
+ *   第2步：SqlSessionFactoryBuilder().build(is)                  ← 一样
+ *   第3步：factory.openSession()                                 ← 一样
+ *   第4步：sqlSession.getMapper(UserMapper.class)                ← 一样
+ *
+ *   区别仅在于：SQL 写在 Mapper 接口的注解里，而不是 XML 文件里
+ *   mybatis-config.xml 中 Mapper 注册方式改为：
+ *     &lt;package name=&quot;com.mybatis01.annotation&quot;/&gt;    ← 包扫描
+ *     或 &lt;mapper class=&quot;com.mybatis01.annotation.UserMapper&quot;/&gt;  ← 单类注册
+ *   不再需要 &lt;mapper resource=&quot;xxx.xml&quot;/&gt;
+ *
+ * ==========================================
+ * 【MyBatis 四大核心对象】
+ * ==========================================
+ *
+ *   Configuration    → 全局配置对象，加载 mybatis-config.xml 后生成
+ *   SqlSessionFactory → 由 Configuration 创建，重量级单例，生产 SqlSession
+ *   SqlSession       → 数据库会话（连接+事务），每次使用新建，用完关闭
+ *   Mapper Proxy     → SqlSession.getMapper() 返回的动态代理，真正执行 SQL
+ *
+ *   生命周期：Configuration → SqlSessionFactory（常驻）
+ *             SqlSession（请求级别，用完即关）
+ *             Mapper Proxy（方法级别，随 SqlSession 关闭而失效）
+ */
+public class MybatisAnnotationDemo {
+
+    public static void main(String[] args) throws Exception {
+        System.out.println(&quot;==============================================&quot;);
+        System.out.println(&quot;   MyBatis 基础 CRUD - XML 配置 + 注解 SQL&quot;);
+        System.out.println(&quot;==============================================\n&quot;);
+
+        // 第1步：加载主配置文件（和 XML 方式相同）
+        InputStream is = Resources.getResourceAsStream(&quot;mybatis01/annotation/mybatis-config.xml&quot;);
+
+        // 第2步：构建 SqlSessionFactory（和 XML 方式相同）
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+
+        // 第3步：打开 SqlSession（和 XML 方式相同）
+        SqlSession sqlSession = factory.openSession();
+
+        // 第4步：获取 Mapper 代理对象（和 XML 方式相同）
+        // 注解方式没有 XML 映射文件，SQL 直接写在接口方法上
+        UserMapper mapper = sqlSession.getMapper(UserMapper.class);
+
+        // ========== 以下 CRUD 逻辑和 XML 方式完全一致 ==========
+        // 只是 Mapper 接口里的 SQL 定义位置不同而已
+
+        System.out.println(&quot;===== 1. 查询所有 =====&quot;);
+        List&lt;User&gt; list = mapper.findAll();
+        for (User u : list) System.out.println(&quot;  -&gt; &quot; + u);
+        System.out.println(&quot;  共 &quot; + list.size() + &quot; 条&quot;);
+
+        System.out.println(&quot;\n===== 2. 根据 ID 查询 =====&quot;);
+        User u1 = mapper.findById(1);
+        System.out.println(&quot;  -&gt; &quot; + u1);
+
+        System.out.println(&quot;\n===== 3. 用户名模糊查询 =====&quot;);
+        List&lt;User&gt; likeList = mapper.findByUsername(&quot;zhang&quot;);
+        for (User u : likeList) System.out.println(&quot;  -&gt; &quot; + u);
+
+        System.out.println(&quot;\n===== 4. Map 多条件查询 =====&quot;);
+        Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();
+        map.put(&quot;username&quot;, &quot;zhangsan&quot;);
+        map.put(&quot;password&quot;, &quot;pass111&quot;);
+        List&lt;User&gt; mapList = mapper.findByMap(map);
+        for (User u : mapList) System.out.println(&quot;  -&gt; &quot; + u);
+
+        System.out.println(&quot;\n===== 5. 聚合函数 COUNT(*) =====&quot;);
+        int count = mapper.findCount();
+        System.out.println(&quot;  -&gt; user 表共 &quot; + count + &quot; 条记录&quot;);
+
+        System.out.println(&quot;\n===== 6. 插入（含主键回填） =====&quot;);
+        // 注解方式主键回填：@Options(useGeneratedKeys=true, keyProperty=&quot;id&quot;)
+        User insert = new User();
+        insert.setUsername(&quot;ann_test_&quot; + System.currentTimeMillis());
+        insert.setPassword(&quot;123456&quot;);
+        insert.setEmail(&quot;ann_test@qq.com&quot;);
+        int rows = mapper.insert(insert);
+        sqlSession.commit();
+        System.out.println(&quot;  影响行数: &quot; + rows + &quot;  自增主键: &quot; + insert.getId());
+
+        System.out.println(&quot;\n===== 7. 更新 =====&quot;);
+        User update = new User();
+        update.setId(insert.getId());
+        update.setUsername(&quot;ann_updated&quot;);
+        update.setPassword(&quot;newpass&quot;);
+        update.setEmail(&quot;updated@qq.com&quot;);
+        rows = mapper.updateById(update);
+        sqlSession.commit();
+        System.out.println(&quot;  影响行数: &quot; + rows);
+
+        System.out.println(&quot;\n===== 8. 删除 =====&quot;);
+        rows = mapper.deleteById(insert.getId());
+        sqlSession.commit();
+        System.out.println(&quot;  影响行数: &quot; + rows);
+
+        // 关闭 SqlSession，释放数据库连接
+        sqlSession.close();
+
+        System.out.println(&quot;\n==============================================&quot;);
+        System.out.println(&quot;   全部注解方式 CRUD 执行完毕&quot;);
+        System.out.println(&quot;==============================================&quot;);
+    }
+}</code></pre>
+<h3>6.5 XML 方式 vs 注解方式</h3>
+<table><thead><tr><th>维度</th><th>XML 方式</th><th>注解方式</th></tr></thead><tbody><tr><td>SQL 位置</td><td>独立 XML 文件</td><td>Java 接口注解里</td></tr><tr><td>修改 SQL</td><td>改 XML，<strong>不用重新编译</strong></td><td>改 Java，<strong>需要重新编译</strong></td></tr><tr><td>文件数量</td><td>接口 + XML 两个文件</td><td>一个接口文件搞定</td></tr><tr><td>动态 SQL</td><td>支持 <code>&lt;if&gt;&lt;where&gt;&lt;foreach&gt;</code></td><td>非常别扭，不推荐</td></tr><tr><td>适用场景</td><td>中大型项目、复杂 SQL、多表关联</td><td>简单单表 CRUD</td></tr></tbody></table>
+<h2 id="s7">七、参数绑定与参数传递</h2>
+<h3>7.1 #{} 与 ${}</h3>
+<ul><li><code>#{}</code> 是 MyBatis 的<strong>预编译参数占位符</strong>（JDBC <code>PreparedStatement</code> 的 <code>?</code>），值作为参数安全绑定、自动类型转换、<strong>防止 SQL 注入</strong>——本模块所有方法统一使用</li><li><code>${}</code> 是<strong>字符串直接拼接</strong>，SQL 注入风险极高，只在动态列名/表名等场景用</li></ul>
+<div class="note"><div class="note-title">📌 本模块全部用 #{}，连模糊查询也是</div><p>模糊查询若直接写成 <code>LIKE '%${value}%'</code>，拼接进去的参数会带来 SQL 注入风险。本模块统一改成 <code>LIKE CONCAT('%', #{username}, '%')</code>——把通配符拼接交给数据库函数，参数仍走预编译。实测日志可以看到语句变成了 <code>SELECT * FROM user WHERE username LIKE CONCAT('%', ?, '%')</code>。</p></div>
+<h3>7.2 四种参数传递方式</h3>
+<table><thead><tr><th>场景</th><th>接口写法</th><th>SQL 里怎么写</th></tr></thead><tbody><tr><td>单个参数</td><td><code>User findById(@Param("id") Integer id)</code></td><td><code>#{id}</code>。<strong>单参数时 <code>#{}</code> 里写什么都能匹配</strong>，MyBatis 不校验名字</td></tr><tr><td>多个参数</td><td>每个参数都加 <code>@Param("别名")</code></td><td>只能写别名 <code>#{别名}</code>；不加 <code>@Param</code> 则默认是 <code>#{param1}</code>、<code>#{arg0}</code></td></tr><tr><td>POJO 对象</td><td><code>int insert(User user)</code></td><td><code>#{username}</code>、<code>#{password}</code> 直接取 getter</td></tr><tr><td>Map</td><td><code>List&lt;User&gt; findByMap(Map&lt;String,Object&gt; map)</code></td><td><code>#{map的key}</code>，<strong>不需要 @Param</strong>，Map 本身就是命名空间</td></tr></tbody></table>
+<p>本模块四种都用到了，可以直接对照源码：</p>
+<span class="badge">java</span><pre><code>// ① 单个参数：findById(@Param(&quot;id&quot;) Integer id)         → #{id}
+// ② 多个参数：本模块用 Map 替代，见 ③
+// ③ POJO   ：insert(User user)                            → #{username} #{password} #{email}
+// ④ Map    ：findByMap(Map&lt;String, Object&gt; map)           → #{password} #{username}</code></pre>
+<p>Map 传参的调用侧写法（取自 <code>MybatisXmlDemo</code>）：</p>
+<span class="badge">java</span><pre><code>Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();
+map.put(&quot;username&quot;, &quot;zhangsan&quot;);
+map.put(&quot;password&quot;, &quot;pass111&quot;);
+List&lt;User&gt; mapList = mapper.findByMap(map);</code></pre>
+<h2 id="s8">八、主键回填</h2>
+<p><strong>插入数据后，拿到数据库自动生成的自增主键值。</strong>两种方式的写法对比：</p>
+<h4>XML 方式</h4>
+<span class="badge">xml</span><pre><code>&lt;insert id=&quot;insert&quot; parameterType=&quot;com.mybatis01.entity.User&quot;
+        useGeneratedKeys=&quot;true&quot;      &lt;!-- 开启主键回填 --&gt;
+        keyProperty=&quot;id&quot;&gt;            &lt;!-- 回填到 Java 对象的 id 属性 --&gt;
+    INSERT INTO user(username, password, email)
+    VALUES(#{username}, #{password}, #{email})
+&lt;/insert&gt;</code></pre>
+<h4>注解方式</h4>
+<span class="badge">java</span><pre><code>@Insert(&quot;INSERT INTO user(username, password, email) VALUES(#{username}, #{password}, #{email})&quot;)
+@Options(useGeneratedKeys = true, keyProperty = &quot;id&quot;)
+int insert(User user);</code></pre>
+<h4>使用效果（实测）</h4>
+<span class="badge">java</span><pre><code>User insert = new User();
+insert.setUsername(&quot;xml_test_&quot; + System.currentTimeMillis());
+insert.setPassword(&quot;123456&quot;);
+insert.setEmail(&quot;xml_test@qq.com&quot;);
+int rows = mapper.insert(insert);
+sqlSession.commit();
+System.out.println(&quot;影响行数: &quot; + rows + &quot;  自增主键: &quot; + insert.getId());
+// 实测输出：影响行数: 1  自增主键: 6</code></pre>
+<div class="warning"><div class="note-title">⚠️ 两个必要条件，缺一不可</div><ul><li>数据库表 id 列必须是 <code>AUTO_INCREMENT</code></li><li>必须同时配置 <code>useGeneratedKeys="true"</code> 和 <code>keyProperty="id"</code></li></ul><p>如果不满足，<code>insert.getId()</code> 打印出来会是 <code>null</code>——插入本身成功，只是对象上没回填。</p></div>
+<h2 id="s9">九、事务管理</h2>
+<p>MyBatis 默认使用<strong>手动提交事务</strong>。这是初学者最容易踩的坑：插入成功了、控制台也打印了，但换一个连接去查却查不到——因为没 <code>commit()</code>。</p>
+<span class="badge">java</span><pre><code>SqlSession sqlSession = factory.openSession();   // 默认手动事务
+try {
+    mapper.insert(user);
+    sqlSession.commit();    // ✅ 提交
+} catch (Exception e) {
+    sqlSession.rollback();  // ❌ 回滚
+} finally {
+    sqlSession.close();     // 🔒 必须关闭，释放数据库连接
+}</code></pre>
+<table><thead><tr><th>方法</th><th>作用</th></tr></thead><tbody><tr><td><code>factory.openSession()</code></td><td>打开手动事务会话（默认）</td></tr><tr><td><code>factory.openSession(true)</code></td><td>打开自动提交会话（不推荐，出错无法回滚）</td></tr><tr><td><code>sqlSession.commit()</code></td><td>提交事务</td></tr><tr><td><code>sqlSession.rollback()</code></td><td>回滚事务</td></tr><tr><td><code>sqlSession.close()</code></td><td>关闭会话、归还连接到池</td></tr></tbody></table>
+<div class="note"><div class="note-title">📌 实测日志里能看到事务边界</div><p>开启会话时：<code>Setting autocommit to false on JDBC Connection</code>；每次增删改后：<code>Committing JDBC Connection</code>；结束时：<code>Returned connection ... to pool</code>。这三行日志就是事务生命周期的直接证据。</p></div>
+<div class="tip"><div class="note-title">✅ 实际项目怎么做</div><p>真实开发中事务交给 Spring 的 <code>@Transactional</code> 管理，自己写 <code>commit/rollback</code> 只出现在原生 MyBatis 学习阶段（也就是本模块）。后面的 Spring 章节会重新讲这一块。</p></div>
+<h2 id="s10">十、Log4j 日志配置</h2>
+<p>mybatis01 用 Log4j 查看 MyBatis 实际执行的 SQL，这是调试 MyBatis 的基本功。</p>
+<h4>操作步骤</h4>
+<ol><li>pom.xml 引入 <code>log4j:log4j:1.2.17</code></li><li>在 <code>mybatis01/xml/</code> 与 <code>mybatis01/annotation/</code> 下各放一份 <code>log4j.properties</code></li><li>主配置里打开 <code>&lt;setting name="logImpl" value="LOG4J"/&gt;</code></li></ol>
+<span class="filepath">src/main/resources/mybatis01/xml/log4j.properties</span>
+<p>关键是把 <code>org.apache.ibatis</code> 和 <code>java.sql</code> 调到 DEBUG，否则看不到 SQL：</p>
+<span class="badge">properties</span><pre><code>log4j.rootLogger=DEBUG, stdout
+log4j.appender.stdout=org.apache.log4j.ConsoleAppender
+log4j.appender.stdout.Target=System.out
+log4j.appender.stdout.layout=org.apache.log4j.PatternLayout
+log4j.appender.stdout.layout.ConversionPattern=%d{yyyy-MM-dd HH:mm:ss} %-5p %c{1}:%L - %m%n
+log4j.logger.org.apache.ibatis=DEBUG
+log4j.logger.java.sql=DEBUG
+log4j.logger.java.sql.Connection=DEBUG
+log4j.logger.java.sql.Statement=DEBUG
+log4j.logger.java.sql.PreparedStatement=DEBUG
+log4j.logger.java.sql.ResultSet=DEBUG
+log4j.logger.org.springframework=WARN
+log4j.logger.org.apache=WARN</code></pre>
+<h4>DEBUG 级别下控制台的标准三段输出</h4>
+<span class="badge">text</span><pre><code>==&gt;  Preparing: SELECT * FROM user WHERE id = ?     ← SQL 预编译语句（? 占位符）
+==&gt; Parameters: 1(Integer)                         ← 参数值 + 类型
+&lt;==      Total: 1                                  ← 返回条数</code></pre>
+<div class="tip"><div class="note-title">✅ 看日志定位问题的顺序</div><ul><li>看不到任何 <code>==&gt;  Preparing</code> → 日志级别不对，或 <code>logImpl</code> 没配对</li><li>看到 <code>Preparing</code> 但没有结果 → 去数据库客户端手工执行同一句 SQL 验证</li><li><code>Parameters</code> 里的值和预期不符 → 参数绑定问题（<code>@Param</code> / key 名写错）</li></ul></div>
+<h2 id="s11">十一、运行结果（本机实测）</h2>
+<div class="note"><div class="note-title">📌 运行方式</div><p>两个 Demo 都是纯 Java 程序，直接运行各自的 <code>main</code> 方法即可，<strong>不需要启动 Tomcat</strong>。</p><ul><li>XML 方式：<code>com.mybatis01.xml.MybatisXmlDemo</code></li><li>注解方式：<code>com.mybatis01.annotation.MybatisAnnotationDemo</code></li></ul><p>实测环境：JDK 21.0.11 + MySQL 5.5.62 + MyBatis 3.5.15，表内 5 条数据。下面为控制台原始输出的节选（保留了日志行，便于对照）。</p></div>
+<h3>11.1 XML 方式输出</h3>
+<span class="badge">text</span><pre><code>===== 1. 查询所有 =====
+DEBUG JdbcTransaction:143 - Opening JDBC Connection
+DEBUG PooledDataSource:454 - Created connection 1042790962.
+DEBUG JdbcTransaction:107 - Setting autocommit to false on JDBC Connection [com.mysql.cj.jdbc.ConnectionImpl@3e27ba32]
+DEBUG findAll:135 - ==&gt;  Preparing: SELECT * FROM user
+DEBUG findAll:135 - ==&gt; Parameters:
+DEBUG findAll:135 - &lt;==      Total: 5
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=2, username=&#x27;lisi&#x27;, password=&#x27;123456&#x27;, email=&#x27;lisi@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=3, username=&#x27;wangwu&#x27;, password=&#x27;123456&#x27;, email=&#x27;wangwu@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=4, username=&#x27;zhaoliu&#x27;, password=&#x27;123456&#x27;, email=&#x27;zhaoliu@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=5, username=&#x27;sunqi&#x27;, password=&#x27;123456&#x27;, email=&#x27;sunqi@test.com&#x27;, createTime=null, updateTime=null}
+  共 5 条
+
+===== 2. 根据 ID 查询 =====
+DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM user WHERE id = ?
+DEBUG findById:135 - ==&gt; Parameters: 1(Integer)
+DEBUG findById:135 - &lt;==      Total: 1
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 3. 用户名模糊查询 =====
+DEBUG findByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username LIKE CONCAT(&#x27;%&#x27;, ?, &#x27;%&#x27;)
+DEBUG findByUsername:135 - ==&gt; Parameters: zhang(String)
+DEBUG findByUsername:135 - &lt;==      Total: 1
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 4. Map 多条件查询 =====
+DEBUG findByMap:135 - ==&gt;  Preparing: SELECT * FROM user WHERE password = ? OR username = ?
+DEBUG findByMap:135 - ==&gt; Parameters: pass111(String), zhangsan(String)
+DEBUG findByMap:135 - &lt;==      Total: 1
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 5. 聚合函数 COUNT(*) =====
+DEBUG findCount:135 - ==&gt;  Preparing: SELECT COUNT(*) FROM user
+DEBUG findCount:135 - &lt;==      Total: 1
+  -&gt; user 表共 5 条记录
+
+===== 6. 插入（含主键回填） =====
+DEBUG insert:135 - ==&gt;  Preparing: INSERT INTO user(username, password, email) VALUES(?, ?, ?)
+DEBUG insert:135 - ==&gt; Parameters: xml_test_1791686149944(String), 123456(String), xml_test@qq.com(String)
+DEBUG insert:135 - &lt;==    Updates: 1
+DEBUG JdbcTransaction:76 - Committing JDBC Connection [com.mysql.cj.jdbc.ConnectionImpl@3e27ba32]
+  影响行数: 1  自增主键: 6
+
+===== 7. 更新 =====
+DEBUG updateById:135 - ==&gt;  Preparing: UPDATE user SET username = ?, password = ?, email = ? WHERE id = ?
+DEBUG updateById:135 - ==&gt; Parameters: xml_updated(String), newpass(String), updated@qq.com(String), 6(Integer)
+DEBUG updateById:135 - &lt;==    Updates: 1
+  影响行数: 1
+
+===== 8. 删除 =====
+DEBUG deleteById:135 - ==&gt;  Preparing: DELETE FROM user WHERE id = ?
+DEBUG deleteById:135 - ==&gt; Parameters: 6(Integer)
+DEBUG deleteById:135 - &lt;==    Updates: 1
+  影响行数: 1
+
+==============================================
+   全部 XML 方式 CRUD 执行完毕
+==============================================</code></pre>
+<h3>11.2 注解方式输出</h3>
+<span class="badge">text</span><pre><code>==============================================
+   MyBatis 基础 CRUD - XML 配置 + 注解 SQL
+==============================================
+
+===== 1. 查询所有 =====
+DEBUG findAll:135 - ==&gt;  Preparing: SELECT * FROM user
+DEBUG findAll:135 - ==&gt; Parameters:
+DEBUG findAll:135 - &lt;==      Total: 5
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=2, username=&#x27;lisi&#x27;, password=&#x27;123456&#x27;, email=&#x27;lisi@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=3, username=&#x27;wangwu&#x27;, password=&#x27;123456&#x27;, email=&#x27;wangwu@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=4, username=&#x27;zhaoliu&#x27;, password=&#x27;123456&#x27;, email=&#x27;zhaoliu@test.com&#x27;, createTime=null, updateTime=null}
+  -&gt; User{id=5, username=&#x27;sunqi&#x27;, password=&#x27;123456&#x27;, email=&#x27;sunqi@test.com&#x27;, createTime=null, updateTime=null}
+  共 5 条
+
+===== 2. 根据 ID 查询 =====
+DEBUG findById:135 - ==&gt;  Preparing: SELECT * FROM user WHERE id = ?
+DEBUG findById:135 - ==&gt; Parameters: 1(Integer)
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 3. 用户名模糊查询 =====
+DEBUG findByUsername:135 - ==&gt; Parameters: zhang(String)
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 4. Map 多条件查询 =====
+DEBUG findByMap:135 - ==&gt; Parameters: pass111(String), zhangsan(String)
+  -&gt; User{id=1, username=&#x27;zhangsan&#x27;, password=&#x27;123456&#x27;, email=&#x27;admin@test.com&#x27;, createTime=null, updateTime=null}
+
+===== 5. 聚合函数 COUNT(*) =====
+  -&gt; user 表共 5 条记录
+
+===== 6. 插入（含主键回填） =====
+DEBUG insert:135 - ==&gt;  Preparing: INSERT INTO user(username, password, email) VALUES(?, ?, ?)
+DEBUG insert:135 - ==&gt; Parameters: ann_test_1791686150791(String), 123456(String), ann_test@qq.com(String)
+DEBUG insert:135 - &lt;==    Updates: 1
+  影响行数: 1  自增主键: 7
+
+===== 7. 更新 =====
+DEBUG updateById:135 - ==&gt; Parameters: ann_updated(String), newpass(String), updated@qq.com(String), 7(Integer)
+  影响行数: 1
+
+===== 8. 删除 =====
+DEBUG deleteById:135 - ==&gt; Parameters: 7(Integer)
+  影响行数: 1
+
+==============================================
+   全部注解方式 CRUD 执行完毕
+==============================================</code></pre>
+<div class="tip"><div class="note-title">✅ 从输出里能读出的四件事</div><ul><li><code>findAll</code> 一共 5 条，与建表脚本插入的行数一致</li><li>主键回填真实生效：插入后 <code>自增主键: 6</code>，说明 <code>id</code> 被写回了 User 对象</li><li>删掉 id=6 后，注解方式的插入拿到了 <code>7</code>，证明自增值是数据库分配、不是 Java 算的</li><li><code>createTime/updateTime</code> 打印为 <code>null</code>，因为兼容版建表语句里这两列可空且没有默认值——想让它们有值，需要 5.6.5+ 的 <code>DEFAULT CURRENT_TIMESTAMP</code></li></ul></div>
+<h2 id="s12">十二、常见问题排查</h2>
+<table><thead><tr><th>报错 / 现象</th><th>原因</th><th>解决办法</th></tr></thead><tbody><tr><td><code>BindingException: Invalid bound statement (not found)</code></td><td>XML 的 namespace 或 SQL id 与接口对不上；或 <code>&lt;mappers&gt;</code> 里没注册</td><td>核对 <code>namespace="com.mybatis01.xml.UserMapper"</code> 与方法名拼写；确认主配置已登记该 XML</td></tr><tr><td><code>BindingException</code> 且参数名报错</td><td>接口加了 <code>@Param</code>，XML 里却写了别的名字</td><td><code>#{}</code> 里的名字必须和 <code>@Param</code> 完全一致</td></tr><tr><td><code>ClassNotFoundException: com.mysql.cj.jdbc.Driver</code></td><td>驱动依赖没下下来，或 driver 写成了老的 <code>com.mysql.jdbc.Driver</code></td><td>用 <code>com.mysql:mysql-connector-j:8.0.33</code></td></tr><tr><td><code>The server time zone value ... is unrecognized</code></td><td>JDBC URL 没带时区</td><td>URL 上加 <code>serverTimezone=UTC</code></td></tr><tr><td>插入成功但数据库里没数据</td><td>SqlSession 是手动事务，没 commit</td><td>用 <code>openSession(true)</code> 或插入后 <code>sqlSession.commit()</code></td></tr><tr><td>查询结果为 <code>null</code></td><td>表里没数据，或实体缺少无参构造 / setter</td><td>先执行建表脚本；确认实体有无参构造且字段有 getter/setter</td></tr><tr><td><code>Invalid default value for 'create_time'</code></td><td>MySQL 低于 5.6.5，DATETIME 不支持 CURRENT_TIMESTAMP 默认值</td><td>见第 1.3 节的 5.5 兼容版建表语句</td></tr><tr><td><code>Specified key was too long; max key length is 767 bytes</code></td><td>MySQL 5.5/5.6 默认 767 字节索引上限，utf8mb4 的 varchar(255) 唯一索引超限</td><td>建表时把字符集降到 <code>utf8</code>，或把列改短</td></tr></tbody></table>
+<h2 id="s13">十三、小结与知识点清单</h2>
+<div class="tip"><div class="note-title">✅ 学完本页应该能做到</div><ul><li>说出 MyBatis 四大核心组件各自的作用、生命周期与线程安全性</li><li>独立写出 <code>mybatis-config.xml</code> 五段骨架，并成功构建 <code>SqlSessionFactory</code></li><li>解释 Mapper 接口为什么不需要实现类，知道 <code>namespace</code> / <code>id</code> 必须对齐</li><li>用 XML 和注解两种方式各完成一遍 8 个 CRUD 方法</li><li>说清 <code>#{}</code> 与 <code>${}</code> 的区别，并把模糊查询写成安全的形式</li><li>配置 Log4j 看到真实 SQL，知道事务不 commit 为什么查不到数据</li></ul></div>
+<h3>知识点清单（对照自查）</h3>
+<table><thead><tr><th>#</th><th>知识点</th><th>本页位置</th></tr></thead><tbody>
+<tr><td>1</td><td>MyBatis 定位：半自动持久层框架</td><td>1.1</td></tr>
+<tr><td>2</td><td>项目源码结构与文件清单</td><td>1.2</td></tr>
+<tr><td>3</td><td>环境准备：建库建表 / db.properties / pom 依赖</td><td>1.3</td></tr>
+<tr><td>4</td><td>实体类与表字段的驼峰映射</td><td>二</td></tr>
+<tr><td>5</td><td>四步使用流程</td><td>3.1</td></tr>
+<tr><td>6</td><td>四大核心对象与生命周期</td><td>3.2</td></tr>
+<tr><td>7</td><td>mybatis-config.xml 五段结构</td><td>四</td></tr>
+<tr><td>8</td><td>Log4j + 驼峰映射两个 setting</td><td>4.2</td></tr>
+<tr><td>9</td><td>POOLED / UNPOOLED 数据源类型</td><td>4.3</td></tr>
+<tr><td>10</td><td>XML 方式：Mapper 接口 + UserMapper.xml</td><td>五</td></tr>
+<tr><td>11</td><td>XML 映射文件四条规则</td><td>5.3</td></tr>
+<tr><td>12</td><td>注解方式：@Select/@Insert/@Update/@Delete/@Options</td><td>六</td></tr>
+<tr><td>13</td><td>XML 与注解的选型对比</td><td>6.5</td></tr>
+<tr><td>14</td><td>#{} 预编译占位符与防注入</td><td>7.1</td></tr>
+<tr><td>15</td><td>四种参数传递方式</td><td>7.2</td></tr>
+<tr><td>16</td><td>主键回填 useGeneratedKeys / @Options</td><td>八</td></tr>
+<tr><td>17</td><td>手动事务与 commit / rollback</td><td>九</td></tr>
+<tr><td>18</td><td>Log4j 查看 SQL 日志</td><td>十</td></tr>
+<tr><td>19</td><td>常见异常定位</td><td>十二</td></tr>
+</tbody></table>
+<div class="srcmap"><strong>🔗 相关模块</strong><ul><li>上一模块：无（本页是 mybatis01，整套课程起点）</li><li>下一模块：mybatis02 —— 参数绑定 #{} vs ${}、SQL 注入演示、动态列名</li></ul></div>
+        <hr>
+        <p class="footer">Java框架技术 · 课程代码 1960229 · mybatis01 MyBatis 基础入门</p>
+    </div>
+</body>
+</html>

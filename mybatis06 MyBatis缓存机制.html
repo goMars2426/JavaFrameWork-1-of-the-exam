@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mybatis06 · MyBatis 缓存机制 - Java框架技术</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.8; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 10px; font-size: 26px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        h2 { color: #2980b9; border-left: 4px solid #3498db; padding-left: 15px; margin-top: 40px; font-size: 21px; }
+        h3 { color: #16a085; margin-top: 30px; font-size: 18px; }
+        h4 { color: #7f8c8d; margin-top: 20px; font-size: 16px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 18px 20px; border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+        pre code { font-family: 'Consolas', 'Monaco', monospace; font-size: 13.5px; }
+        code { font-family: 'Consolas', 'Monaco', monospace; background: #eef2f5; padding: 2px 6px; border-radius: 3px; color: #c0392b; font-size: 13.5px; }
+        pre code { background: transparent; padding: 0; color: inherit; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .tip { background: #d4edda; border-left: 4px solid #28a745; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .note-title { font-weight: bold; margin-bottom: 6px; }
+        .note .note-title { color: #2471a3; }
+        .warning .note-title { color: #9a7d0a; }
+        .tip .note-title { color: #1e7e34; }
+        blockquote { background: #f8f9fa; border-left: 4px solid #adb5bd; color: #495057; margin: 16px 0; padding: 10px 20px; border-radius: 0 4px 4px 0; }
+        blockquote p { margin: 4px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background: #3498db; color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        ul, ol { margin: 15px 0; padding-left: 30px; }
+        li { margin: 6px 0; }
+        .filepath { display: inline-block; background: #2c3e50; color: #7fe3a1; font-family: 'Consolas', 'Monaco', monospace; font-size: 12.5px; padding: 4px 10px; border-radius: 4px; margin: 12px 0 6px; word-break: break-all; }
+        .srcmap { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+        .srcmap ul { margin: 6px 0 0; }
+        .srcmap li { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; }
+        .badge { display: inline-block; background: #eaf3fb; color: #1a6fa8; border: 1px solid #bcd8ee; border-radius: 4px; font-size: 12px; padding: 1px 8px; margin-right: 6px; }
+        hr { border: none; border-top: 1px solid #e6e6e6; margin-top: 50px; }
+        .footer { text-align: center; color: #999; font-size: 13.5px; margin-top: 14px; }
+        /* —— 单页目录锚点 —— */
+        html { scroll-behavior: smooth; }
+        h2, h3 { scroll-margin-top: 20px; }
+        .toc { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 16px 22px; margin: 18px 0 26px; }
+        .toc-title { font-weight: bold; color: #2471a3; margin-bottom: 8px; }
+        .toc ol { columns: 2; column-gap: 36px; margin: 0; padding-left: 22px; }
+        .toc li { margin: 3px 0; break-inside: avoid; }
+        .toc a { color: #2471a3; text-decoration: none; font-size: 14px; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+<h1>mybatis06 · MyBatis 缓存机制</h1>
+<div class="subtitle">课程代码 1960229 · Java框架技术 · 配套项目 <code>SpringSpringMVCMybatis</code>（MyBatis 3.5.15 + Spring 4.3.30）　<span class="badge">学习时长 4 学时</span><span class="badge">实测环境 JDK 21 / MySQL 5.5.62</span></div>
+<div class="tip"><div class="note-title">📦 模块说明</div><p>本模块把 MyBatis 的两级缓存拆开讲：<strong>一级缓存</strong>（SqlSession 级，默认开启）与 <strong>二级缓存</strong>（Mapper/namespace 级，需显式开启）的命中条件、失效场景、<code>CacheKey</code> 结构，以及如何从日志判断是否真的走了缓存。</p><p>代码位于 <code>com.mybatis06.xml</code> / <code>com.mybatis06.annotation</code>，示例表为 <code>student</code>（<code>sql/student.sql</code>）。</p></div>
+<div class="toc"><div class="toc-title">🔖 本页目录</div><ol>
+<li><a href="#s1">一、缓存查询流程</a></li>
+<li><a href="#s2">二、一级缓存（LocalCache）</a></li>
+<li><a href="#s3">三、二级缓存（Mapper Cache）</a></li>
+<li><a href="#s4">四、缓存失效场景汇总</a></li>
+<li><a href="#s5">五、select 标签的缓存属性</a></li>
+<li><a href="#s6">六、缓存 Key 结构</a></li>
+<li><a href="#s7">七、一级 vs 二级 完整对比</a></li>
+<li><a href="#s8">八、如何判断是否走了缓存</a></li>
+<li><a href="#s9">九、章节要点总结</a></li>
+<li><a href="#s10">完整源码</a></li>
+<li><a href="#s11">注意事项与踩坑</a></li>
+<li><a href="#s12">运行结果（本机实测）</a></li>
+</ol></div>
+<h2 id="s1">一、缓存查询流程</h2>
+<span class="badge">text</span><pre><code>查询请求
+  ↓
+查一级缓存（当前 SqlSession 内）── 命中 → 直接返回 ✅
+  ↓ 未命中
+查二级缓存（同一 Mapper 的所有 SqlSession 共享）── 命中 → 返回并写入一级 ✅
+  ↓ 未命中
+查数据库 → 结果写入一级缓存
+  ↓ commit() / close()
+提交到二级缓存</code></pre>
+<h2 id="s2">二、一级缓存（LocalCache）</h2>
+<h3>2.1 基本特性</h3>
+<table><thead><tr><th>属性</th><th>说明</th></tr></thead><tbody><tr><td>作用域</td><td><strong>同一个 SqlSession 内</strong></td></tr><tr><td>默认状态</td><td><strong>开启</strong>，无法关闭（只能 <code>localCacheScope=STATEMENT</code> 禁用）</td></tr><tr><td>缓存内容</td><td>查询结果对象引用（返回的是同一个对象！<code>s1 == s2</code> 为 true）</td></tr><tr><td>触发失效</td><td>增删改 / commit / rollback / close / clearCache</td></tr></tbody></table>
+<h3>2.2 验证：同一个 SqlSession</h3>
+<span class="badge">java</span><pre><code>SqlSession session = factory.openSession();
+StudentMapper mapper = session.getMapper(StudentMapper.class);
+
+Student s1 = mapper.selectById(1);  // 发 SQL → 存入一级缓存
+Student s2 = mapper.selectById(1);  // 命中一级缓存！不发 SQL
+// s1 == s2  → true （同一个对象引用）</code></pre>
+<p>日志观察：只看到 <strong>1 次</strong> <code>Preparing: SELECT ...</code></p>
+<h3>2.3 验证：不同 SqlSession 不共享</h3>
+<span class="badge">java</span><pre><code>SqlSession s1 = factory.openSession();
+SqlSession s2 = factory.openSession();
+s1.getMapper(...).selectById(1);   // 发 SQL
+s2.getMapper(...).selectById(1);   // 也发 SQL！一级缓存不跨 Session</code></pre>
+<p>日志观察：<strong>2 次</strong> <code>Preparing: SELECT ...</code></p>
+<h3>2.4 失效场景</h3>
+<span class="badge">java</span><pre><code>SqlSession session = factory.openSession();
+StudentMapper mapper = session.getMapper(StudentMapper.class);
+
+mapper.selectById(1);          // 进入一级缓存
+
+// 1. 增删改 → 清空一级缓存
+mapper.updateById(new Student(1, "XXX", ...));  
+mapper.selectById(1);          // 重新发 SQL ✅
+
+// 2. commit/rollback → 清空一级缓存
+session.commit();
+mapper.selectById(1);          // 重新发 SQL ✅
+
+// 3. 手动 clearCache
+session.clearCache();
+mapper.selectById(1);          // 重新发 SQL ✅</code></pre>
+<h2 id="s3">三、二级缓存（Mapper Cache）</h2>
+<h3>3.1 基本特性</h3>
+<table><thead><tr><th>属性</th><th>说明</th></tr></thead><tbody><tr><td>作用域</td><td><strong>同一个 Mapper 的所有 SqlSession 共享</strong></td></tr><tr><td>默认状态</td><td><strong>不开启</strong>（需要手动配置）</td></tr><tr><td>缓存内容</td><td>对象的序列化拷贝（不同 SqlSession 返回的是不同对象）</td></tr><tr><td>触发失效</td><td>增删改 / 手动 flushCache</td></tr></tbody></table>
+<h3>3.2 开启二级缓存的 4 个条件</h3>
+<span class="badge">text</span><pre><code>① 全局 cacheEnabled=true（默认就是 true）
+② Mapper XML 中加 &lt;cache/&gt; 或接口上加 @CacheNamespace
+③ 实体类 implements Serializable（Student 已实现）
+④ SqlSession 执行 commit() 或 close()（一级缓存数据才提交到二级）</code></pre>
+<h3>3.3 XML 开启方式</h3>
+<span class="badge">xml</span><pre><code>&lt;!-- 在 Mapper XML 中加一行 --&gt;
+&lt;mapper namespace="..."&gt;
+    &lt;cache eviction="LRU" size="1024" flushInterval="60000" readOnly="false"/&gt;
+    ...
+&lt;/mapper&gt;</code></pre>
+<table><thead><tr><th>属性</th><th>含义</th><th>默认值</th></tr></thead><tbody><tr><td><code>eviction</code></td><td>回收策略：LRU/FIFO/SOFT/WEAK</td><td>LRU</td></tr><tr><td><code>size</code></td><td>最多缓存对象数</td><td>1024</td></tr><tr><td><code>flushInterval</code></td><td>自动清空间隔（毫秒）</td><td>null（不自动）</td></tr><tr><td><code>readOnly</code></td><td>true=只读返回对象本身；false=返回拷贝</td><td>false</td></tr></tbody></table>
+<h3>3.4 注解开启方式</h3>
+<span class="badge">java</span><pre><code>@CacheNamespace
+public interface StudentMapper { ... }</code></pre>
+<h3>3.5 验证：跨 SqlSession 共享</h3>
+<span class="badge">java</span><pre><code>SqlSession s1 = factory.openSession();
+s1.getMapper(...).selectById(1);
+s1.close();   // 关键！close 后一级缓存数据才提交到二级缓存
+
+SqlSession s2 = factory.openSession();
+s2.getMapper(...).selectById(1);  // 命中二级缓存！不发 SQL
+s2.close();</code></pre>
+<p>日志观察：Session1 看到 SQL，Session2 <strong>没看到 SQL</strong> ✅</p>
+<h3>3.6 不 close/commit = 不提交</h3>
+<span class="badge">java</span><pre><code>SqlSession s1 = factory.openSession();
+s1.getMapper(...).selectById(1);
+// 故意不 close/commit
+
+SqlSession s2 = factory.openSession();
+s2.getMapper(...).selectById(1);  // 不命中！s1 的数据还在一级缓存里
+s2.close();</code></pre>
+<h2 id="s4">四、缓存失效场景汇总</h2>
+<table><thead><tr><th>场景</th><th>一级缓存</th><th>二级缓存</th></tr></thead><tbody><tr><td>增删改（insert/update/delete）</td><td>✅ 清空当前 Session</td><td>✅ 清空本 Mapper</td></tr><tr><td>commit() / rollback()</td><td>✅ 清空</td><td>❌ 不清空</td></tr><tr><td>close()</td><td>✅ 清空（并提交到二级）</td><td>❌ 不清空</td></tr><tr><td>clearCache()</td><td>✅ 清空当前 Session</td><td>❌ 不清空</td></tr><tr><td>手动 flushCache="true"</td><td>✅ 清空</td><td>✅ 清空</td></tr></tbody></table>
+<h2 id="s5">五、select 标签的缓存属性</h2>
+<span class="badge">xml</span><pre><code>&lt;select id="selectById" resultMap="StudentMap" useCache="true"&gt;
+    ...
+&lt;/select&gt;
+
+&lt;select id="selectAll" resultMap="StudentMap" useCache="false"&gt;
+    ...
+&lt;/select&gt;
+
+&lt;insert id="insert" flushCache="true"&gt;...&lt;/insert&gt;</code></pre>
+<table><thead><tr><th>属性</th><th>说明</th><th>默认值</th></tr></thead><tbody><tr><td><code>useCache="true"</code></td><td>该查询结果存入二级缓存</td><td>select=true, 其他=false</td></tr><tr><td><code>flushCache="true"</code></td><td>执行前清空本 Mapper 的二级缓存</td><td>select=false, 增删改=true</td></tr></tbody></table>
+<h3>应用场景</h3>
+<ul><li>实时性要求高的查询（SELECT * FROM ...）→ <code>useCache="false"</code></li><li>批量更新后手动清缓存 → <code>flushCache="true"</code></li></ul>
+<h2 id="s6">六、缓存 Key 结构</h2>
+<span class="badge">text</span><pre><code>缓存 Key = Mapper ID + SQL 语句 + 参数值 + RowBounds + BoundSql
+
+同一个 Mapper，SQL 完全一样，参数完全一样 → 同一个 Key → 命中缓存</code></pre>
+<p><strong>不同查询绝对不会共享</strong>：哪怕同一个 Mapper，不同 SQL / 不同参数 → 不同 Key</p>
+<h2 id="s7">七、一级 vs 二级 完整对比</h2>
+<table><thead><tr><th>对比项</th><th>一级缓存</th><th>二级缓存</th></tr></thead><tbody><tr><td>作用域</td><td>当前 SqlSession</td><td>同一 Mapper 所有 Session</td></tr><tr><td>默认状态</td><td>开启</td><td>关闭</td></tr><tr><td>缓存数据</td><td>对象引用</td><td>对象序列化拷贝</td></tr><tr><td>跨 Session</td><td>❌ 不共享</td><td>✅ 共享</td></tr><tr><td>提交时机</td><td>自动</td><td>close()/commit() 后</td></tr><tr><td>失效触发</td><td>增删改/commit/close/clear</td><td>增删改/flushCache</td></tr><tr><td>配置难度</td><td>无需配置</td><td>需 <code>&lt;cache/&gt;</code> + Serializable</td></tr><tr><td>适用场景</td><td>当前 Session 反复查</td><td>多 Session 反复查相同数据</td></tr></tbody></table>
+<h2 id="s8">八、如何判断是否走了缓存</h2>
+<p><strong>看日志中有没有 SQL 日志！</strong></p>
+<span class="badge">text</span><pre><code>走缓存：Preparing / Parameters 都没有，直接到 Result 或下一段
+没走缓存：看到 Preparing: SELECT ... Parameters: ...</code></pre>
+<h2 id="s9">九、章节要点总结</h2>
+<table><thead><tr><th>#</th><th>知识点</th><th>核心</th></tr></thead><tbody><tr><td>1</td><td>一级缓存</td><td>SqlSession 级别，默认开启，跨 Session 不共享</td></tr><tr><td>2</td><td>二级缓存</td><td>Mapper 级别，需手动开启，跨 Session 共享</td></tr><tr><td>3</td><td>开启二级缓存 4 条件</td><td>cacheEnabled + <code>&lt;cache/&gt;</code> + Serializable + close/commit</td></tr><tr><td>4</td><td>缓存回收策略</td><td>LRU(默认)/FIFO/SOFT/WEAK</td></tr><tr><td>5</td><td>useCache / flushCache</td><td>控制某条 SQL 是否走缓存</td></tr><tr><td>6</td><td>实体类必须 Serializable</td><td>二级缓存序列化存储</td></tr><tr><td>7</td><td>缓存 Key 组成</td><td>Mapper ID + SQL + 参数 + RowBounds</td></tr><tr><td>8</td><td>增删改清空缓存</td><td>一级+二级同时清空</td></tr></tbody></table>
+<h2 id="s10">完整源码</h2>
+<div class="note"><div class="note-title">📌 关于本节</div><p>以下为本模块源文件的<strong>完整内容</strong>（未删减、注释保留），直接从配套项目 <code>SpringSpringMVCMybatis</code> 同步，与上面的讲解逐段对应。想动手改代码时，按文件路径找到对应文件即可。</p></div>
+<h3>实体类</h3>
+<span class="filepath">src/main/java/com/mybatis06/entity/Student.java</span><span class="badge">java</span><span class="badge">86 行</span><pre><code>package com.mybatis06.entity;
+
+import java.io.Serializable;
+
+/**
+ * 学生实体类（student 表）—— mybatis06 模块独立实体
+ * &lt;p&gt;
+ * 知识点：MyBatis 缓存机制演示用实体。
+ * 一级缓存（SqlSession 级）与二级缓存（namespace 级）均以该表的查询为示例。
+ */
+public class Student implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private Integer id;
+    private String name;
+    private Integer age;
+    private String email;
+    private String major;
+    private Double score;
+
+    public Student() {
+    }
+
+    public Student(String name, Integer age, String email, String major, Double score) {
+        this.name = name;
+        this.age = age;
+        this.email = email;
+        this.major = major;
+        this.score = score;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Integer getAge() {
+        return age;
+    }
+
+    public void setAge(Integer age) {
+        this.age = age;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getMajor() {
+        return major;
+    }
+
+    public void setMajor(String major) {
+        this.major = major;
+    }
+
+    public Double getScore() {
+        return score;
+    }
+
+    public void setScore(Double score) {
+        this.score = score;
+    }
+
+    @Override
+    public String toString() {
+        return "Student{id=" + id + ", name='" + name + '\'' + ", age=" + age +
+                ", email='" + email + '\'' + ", major='" + major + '\'' + ", score=" + score + '}';
+    }
+}</code></pre>
+<h3>持久层（XML 方式）：接口与 SQL 映射配对</h3>
+<span class="filepath">src/main/java/com/mybatis06/xml/StudentMapper.java</span><span class="badge">java</span><span class="badge">21 行</span><pre><code>package com.mybatis06.xml;
+
+import com.mybatis06.entity.Student;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+public interface StudentMapper {
+
+    Student selectById(@Param("id") Integer id);
+
+    List&lt;Student&gt; selectByMajor(@Param("major") String major);
+
+    List&lt;Student&gt; selectAll();
+
+    int insert(Student student);
+
+    int updateById(Student student);
+
+    int deleteById(@Param("id") Integer id);
+}</code></pre>
+<span class="filepath">src/main/resources/mybatis06/xml/mapper/StudentMapper.xml</span><span class="badge">xml</span><span class="badge">45 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.mybatis06.xml.StudentMapper"&gt;
+
+    &lt;cache eviction="LRU" size="1024" flushInterval="60000" readOnly="false"/&gt;
+
+    &lt;resultMap id="StudentMap" type="com.mybatis06.entity.Student"&gt;
+        &lt;id     column="id"     property="id"/&gt;
+        &lt;result column="name"   property="name"/&gt;
+        &lt;result column="age"    property="age"/&gt;
+        &lt;result column="email"  property="email"/&gt;
+        &lt;result column="major"  property="major"/&gt;
+        &lt;result column="score"  property="score"/&gt;
+    &lt;/resultMap&gt;
+
+    &lt;select id="selectById" resultMap="StudentMap" useCache="true"&gt;
+        SELECT id, name, age, email, major, score FROM student WHERE id = #{id}
+    &lt;/select&gt;
+
+    &lt;select id="selectByMajor" resultMap="StudentMap" useCache="true"&gt;
+        SELECT id, name, age, email, major, score FROM student WHERE major = #{major}
+    &lt;/select&gt;
+
+    &lt;select id="selectAll" resultMap="StudentMap" useCache="false"&gt;
+        SELECT id, name, age, email, major, score FROM student
+    &lt;/select&gt;
+
+    &lt;insert id="insert" parameterType="com.mybatis06.entity.Student" flushCache="true"&gt;
+        INSERT INTO student (name, age, email, major, score)
+        VALUES (#{name}, #{age}, #{email}, #{major}, #{score})
+    &lt;/insert&gt;
+
+    &lt;update id="updateById" parameterType="com.mybatis06.entity.Student" flushCache="true"&gt;
+        UPDATE student SET name = #{name}, age = #{age}, email = #{email},
+            major = #{major}, score = #{score} WHERE id = #{id}
+    &lt;/update&gt;
+
+    &lt;delete id="deleteById" flushCache="true"&gt;
+        DELETE FROM student WHERE id = #{id}
+    &lt;/delete&gt;
+
+&lt;/mapper&gt;</code></pre>
+<h3>持久层（注解方式）</h3>
+<span class="filepath">src/main/java/com/mybatis06/annotation/StudentMapper.java</span><span class="badge">java</span><span class="badge">18 行</span><pre><code>package com.mybatis06.annotation;
+
+import com.mybatis06.entity.Student;
+import org.apache.ibatis.annotations.CacheNamespace;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+@CacheNamespace
+public interface StudentMapper {
+
+    @Select("SELECT * FROM student WHERE id = #{id}")
+    Student selectById(@Param("id") Integer id);
+
+    @Select("SELECT * FROM student")
+    List&lt;Student&gt; selectAll();
+}</code></pre>
+<h3>运行入口</h3>
+<span class="filepath">src/main/java/com/mybatis06/xml/MybatisXmlDemo.java</span><span class="badge">java</span><span class="badge">108 行</span><pre><code>package com.mybatis06.xml;
+
+import com.mybatis06.entity.Student;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+public class MybatisXmlDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis06/xml/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+
+        System.out.println("======================================================");
+        System.out.println("一、一级缓存：同一个 SqlSession 中查询相同数据只发 1 次 SQL");
+        System.out.println("======================================================\n");
+
+        SqlSession session1 = factory.openSession();
+        StudentMapper m1 = session1.getMapper(StudentMapper.class);
+
+        System.out.println("&gt;&gt;&gt; 第 1 次 selectById(1) —— 发 SQL");
+        Student s1 = m1.selectById(1);
+        System.out.println("    结果: " + s1.getName());
+
+        System.out.println("\n&gt;&gt;&gt; 第 2 次 selectById(1) —— 命中一级缓存，不发 SQL！");
+        Student s2 = m1.selectById(1);
+        System.out.println("    s1 == s2 ? " + (s1 == s2));
+
+        System.out.println("\n&gt;&gt;&gt; 同一 SqlSession 执行 update —— 一级缓存被清空！");
+        Student mod = new Student();
+        mod.setId(1);
+        mod.setName("CacheBuster");
+        mod.setAge(20);
+        mod.setEmail("cb@test.com");
+        mod.setMajor("CS");
+        mod.setScore(90.0);
+        m1.updateById(mod);
+        session1.rollback();
+        System.out.println("&gt;&gt;&gt; update 后（已 rollback）再 selectById(1) —— 重新发 SQL");
+        System.out.println("    【知识点】任何 insert/update/delete 都会清空本 SqlSession 的一级缓存");
+        Student s3 = m1.selectById(1);
+        System.out.println("    结果: " + s3.getName());
+
+        System.out.println("\n======================================================");
+        System.out.println("二、一级缓存：不同 SqlSession 之间不共享");
+        System.out.println("======================================================\n");
+
+        SqlSession session2 = factory.openSession();
+        StudentMapper m2 = session2.getMapper(StudentMapper.class);
+        System.out.println("&gt;&gt;&gt; Session2 selectById(1) —— 不同 SqlSession，必须发 SQL");
+        m2.selectById(1);
+        session2.close();
+
+        System.out.println("\n======================================================");
+        System.out.println("三、二级缓存：Session1.close() 后数据提交到二级缓存");
+        System.out.println("======================================================\n");
+
+        session1.close();
+
+        SqlSession session3 = factory.openSession();
+        StudentMapper m3 = session3.getMapper(StudentMapper.class);
+        System.out.println("&gt;&gt;&gt; Session3 selectById(1) —— 应该命中二级缓存！");
+        m3.selectById(1);
+
+        System.out.println("\n======================================================");
+        System.out.println("四、二级缓存失效：增删改操作会清空本 Mapper 的二级缓存");
+        System.out.println("======================================================\n");
+
+        session3.close();
+
+        SqlSession session4 = factory.openSession();
+        StudentMapper m4 = session4.getMapper(StudentMapper.class);
+        Student update = new Student();
+        update.setId(5);
+        update.setName("Modified");
+        update.setAge(20);
+        update.setEmail("m@test.com");
+        update.setMajor("CS");
+        update.setScore(80.0);
+        m4.updateById(update);
+        session4.commit();
+        session4.close();
+
+        SqlSession session5 = factory.openSession();
+        StudentMapper m5 = session5.getMapper(StudentMapper.class);
+        System.out.println("&gt;&gt;&gt; updateById 后再 selectById(5) —— 二级缓存已清空，重新发 SQL");
+        m5.selectById(5);
+        session5.close();
+
+        System.out.println("\n======================================================");
+        System.out.println("五、useCache='false' 的查询（selectAll 不走二级缓存）");
+        System.out.println("======================================================\n");
+
+        SqlSession session6 = factory.openSession();
+        StudentMapper m6 = session6.getMapper(StudentMapper.class);
+        m6.selectAll();
+        session6.close();
+
+        SqlSession session7 = factory.openSession();
+        StudentMapper m7 = session7.getMapper(StudentMapper.class);
+        System.out.println("&gt;&gt;&gt; Session7 selectAll —— 每次都查数据库（useCache=false）");
+        m7.selectAll();
+        session7.close();
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/mybatis06/annotation/MybatisAnnotationDemo.java</span><span class="badge">java</span><span class="badge">37 行</span><pre><code>package com.mybatis06.annotation;
+
+import com.mybatis06.entity.Student;
+import org.apache.ibatis.io.Resources;
+import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+
+import java.io.InputStream;
+
+public class MybatisAnnotationDemo {
+
+    public static void main(String[] args) throws Exception {
+        InputStream is = Resources.getResourceAsStream("mybatis06/annotation/mybatis-config.xml");
+        SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+
+        System.out.println("=== @CacheNamespace 开启二级缓存（注解方式）===\n");
+
+        SqlSession session1 = factory.openSession();
+        StudentMapper m1 = session1.getMapper(StudentMapper.class);
+
+        System.out.println("&gt;&gt;&gt; 第 1 次 selectById(1) —— 发 SQL");
+        Student s1 = m1.selectById(1);
+        System.out.println("    结果: " + s1.getName());
+
+        System.out.println("\n&gt;&gt;&gt; 第 2 次 selectById(1) —— 命中一级缓存");
+        m1.selectById(1);
+
+        session1.close();
+
+        SqlSession session2 = factory.openSession();
+        StudentMapper m2 = session2.getMapper(StudentMapper.class);
+        System.out.println("\n&gt;&gt;&gt; Session2 selectById(1) —— 命中二级缓存！");
+        m2.selectById(1);
+        session2.close();
+    }
+}</code></pre>
+<h3>配置</h3>
+<span class="filepath">src/main/resources/mybatis06/xml/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">33 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="localCacheScope" value="SESSION"/&gt;
+        &lt;setting name="cacheEnabled" value="true"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper resource="mybatis06/xml/mapper/StudentMapper.xml"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<span class="filepath">src/main/resources/mybatis06/annotation/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">33 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;properties resource="common/db.properties"/&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+        &lt;setting name="localCacheScope" value="SESSION"/&gt;
+        &lt;setting name="cacheEnabled" value="true"/&gt;
+    &lt;/settings&gt;
+
+    &lt;environments default="development"&gt;
+        &lt;environment id="development"&gt;
+            &lt;transactionManager type="JDBC"/&gt;
+            &lt;dataSource type="POOLED"&gt;
+                &lt;property name="driver" value="${jdbc.driver}"/&gt;
+                &lt;property name="url" value="${jdbc.url}"/&gt;
+                &lt;property name="username" value="${jdbc.username}"/&gt;
+                &lt;property name="password" value="${jdbc.password}"/&gt;
+            &lt;/dataSource&gt;
+        &lt;/environment&gt;
+    &lt;/environments&gt;
+
+    &lt;mappers&gt;
+        &lt;mapper class="com.mybatis06.annotation.StudentMapper"/&gt;
+    &lt;/mappers&gt;
+
+&lt;/configuration&gt;</code></pre>
+<h2 id="s11">注意事项与踩坑</h2>
+<div class="note"><div class="note-title">📌 怎么从日志确认「命中了缓存」</div><p>两个标志：① <code>Cache Hit Ratio</code> 值 &gt; 0；② <strong>没有</strong>新的 <code>==&gt; Preparing:</code> 行。运行结果里第 2 次 <code>selectById(1)</code> 时日志中查不到 SQL，只多了一行 Cache Hit Ratio，就说明缓存生效了。</p></div>
+<div class="warning"><div class="note-title">⚠️ 二级缓存的坑：不 close / 不 commit 就不提交</div><p>二级缓存的数据是在 SqlSession <strong>关闭或提交</strong>时写入的。很多同学开了 <code>&lt;cache/&gt;</code> 却发现跨 SqlSession 还是查库，多数就是前一个 session 只查了没关。另外缓存对象需实现 <code>Serializable</code>。</p></div>
+<h2 id="s12">运行结果（本机实测）</h2>
+<div class="note"><div class="note-title">📌 关于这份输出</div><p>以下为本机实跑输出（JDK 21 / MySQL 5.5.62 / MyBatis 3.5.15），日志已过滤掉连接池、事务等框架噪声行，保留 <code>Preparing</code> / <code>Parameters</code> / <code>Total</code> 等关键行。数据库为临时库，跑完即删。</p></div>
+<h3>① XML 方式 —— com.mybatis06.xml.MybatisXmlDemo</h3>
+<span class="badge">text</span><pre><code>======================================================
+一、一级缓存：同一个 SqlSession 中查询相同数据只发 1 次 SQL
+======================================================
+
+&gt;&gt;&gt; 第 1 次 selectById(1) —— 发 SQL
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.0
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student WHERE id = ?
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt; Parameters: 1(Integer)
+2026-10-11 10:51:15 DEBUG selectById:135 - &lt;==      Total: 1
+    结果: zhangsan
+
+&gt;&gt;&gt; 第 2 次 selectById(1) —— 命中一级缓存，不发 SQL！
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.0
+    s1 == s2 ? true
+
+&gt;&gt;&gt; 同一 SqlSession 执行 update —— 一级缓存被清空！
+2026-10-11 10:51:15 DEBUG updateById:135 - ==&gt;  Preparing: UPDATE student SET name = ?, age = ?, email = ?, major = ?, score = ? WHERE id = ?
+2026-10-11 10:51:15 DEBUG updateById:135 - ==&gt; Parameters: CacheBuster(String), 20(Integer), cb@test.com(String), CS(String), 90.0(Double), 1(Integer)
+2026-10-11 10:51:15 DEBUG updateById:135 - &lt;==    Updates: 1
+&gt;&gt;&gt; update 后（已 rollback）再 selectById(1) —— 重新发 SQL
+    【知识点】任何 insert/update/delete 都会清空本 SqlSession 的一级缓存
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.0
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student WHERE id = ?
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt; Parameters: 1(Integer)
+2026-10-11 10:51:15 DEBUG selectById:135 - &lt;==      Total: 1
+    结果: zhangsan
+
+======================================================
+二、一级缓存：不同 SqlSession 之间不共享
+======================================================
+
+&gt;&gt;&gt; Session2 selectById(1) —— 不同 SqlSession，必须发 SQL
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.0
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student WHERE id = ?
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt; Parameters: 1(Integer)
+2026-10-11 10:51:15 DEBUG selectById:135 - &lt;==      Total: 1
+
+======================================================
+三、二级缓存：Session1.close() 后数据提交到二级缓存
+======================================================
+
+&gt;&gt;&gt; Session3 selectById(1) —— 应该命中二级缓存！
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.2
+
+======================================================
+四、二级缓存失效：增删改操作会清空本 Mapper 的二级缓存
+======================================================
+
+2026-10-11 10:51:15 DEBUG updateById:135 - ==&gt;  Preparing: UPDATE student SET name = ?, age = ?, email = ?, major = ?, score = ? WHERE id = ?
+2026-10-11 10:51:15 DEBUG updateById:135 - ==&gt; Parameters: Modified(String), 20(Integer), m@test.com(String), CS(String), 80.0(Double), 5(Integer)
+2026-10-11 10:51:15 DEBUG updateById:135 - &lt;==    Updates: 1
+&gt;&gt;&gt; updateById 后再 selectById(5) —— 二级缓存已清空，重新发 SQL
+2026-10-11 10:51:15 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.xml.StudentMapper]: 0.16666666666666666
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student WHERE id = ?
+2026-10-11 10:51:15 DEBUG selectById:135 - ==&gt; Parameters: 5(Integer)
+2026-10-11 10:51:15 DEBUG selectById:135 - &lt;==      Total: 1
+
+======================================================
+五、useCache='false' 的查询（selectAll 不走二级缓存）
+======================================================
+
+2026-10-11 10:51:15 DEBUG selectAll:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student
+2026-10-11 10:51:15 DEBUG selectAll:135 - ==&gt; Parameters: 
+2026-10-11 10:51:15 DEBUG selectAll:135 - &lt;==      Total: 5
+&gt;&gt;&gt; Session7 selectAll —— 每次都查数据库（useCache=false）
+2026-10-11 10:51:15 DEBUG selectAll:135 - ==&gt;  Preparing: SELECT id, name, age, email, major, score FROM student
+2026-10-11 10:51:15 DEBUG selectAll:135 - ==&gt; Parameters: 
+2026-10-11 10:51:15 DEBUG selectAll:135 - &lt;==      Total: 5</code></pre>
+<h3>② 注解方式 —— com.mybatis06.annotation.MybatisAnnotationDemo</h3>
+<span class="badge">text</span><pre><code>=== @CacheNamespace 开启二级缓存（注解方式）===
+
+&gt;&gt;&gt; 第 1 次 selectById(1) —— 发 SQL
+2026-10-11 10:51:16 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.annotation.StudentMapper]: 0.0
+2026-10-11 10:51:16 DEBUG selectById:135 - ==&gt;  Preparing: SELECT * FROM student WHERE id = ?
+2026-10-11 10:51:16 DEBUG selectById:135 - ==&gt; Parameters: 1(Integer)
+2026-10-11 10:51:16 DEBUG selectById:135 - &lt;==      Total: 1
+    结果: zhangsan
+
+&gt;&gt;&gt; 第 2 次 selectById(1) —— 命中一级缓存
+2026-10-11 10:51:16 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.annotation.StudentMapper]: 0.0
+
+&gt;&gt;&gt; Session2 selectById(1) —— 命中二级缓存！
+2026-10-11 10:51:16 DEBUG StudentMapper:60 - Cache Hit Ratio [com.mybatis06.annotation.StudentMapper]: 0.3333333333333333</code></pre>
+<div class="srcmap"><strong>🔗 相关模块</strong><ul><li>上一模块：mybatis04-05 多表查询与关联映射</li><li>下一模块：mybatis07 MyBatis-Plus 快速开发 —— BaseMapper、Wrapper、分页</li></ul></div>
+        <hr>
+        <p class="footer">Java框架技术 · 课程代码 1960229 · mybatis06 · MyBatis 缓存机制</p>
+    </div>
+</body>
+</html>

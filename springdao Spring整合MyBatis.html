@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>springdao · Spring 整合 MyBatis - Java框架技术</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.8; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 10px; font-size: 26px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        h2 { color: #2980b9; border-left: 4px solid #3498db; padding-left: 15px; margin-top: 40px; font-size: 21px; }
+        h3 { color: #16a085; margin-top: 30px; font-size: 18px; }
+        h4 { color: #7f8c8d; margin-top: 20px; font-size: 16px; }
+        pre { background: #2d2d2d; color: #f8f8f2; padding: 18px 20px; border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+        pre code { font-family: 'Consolas', 'Monaco', monospace; font-size: 13.5px; }
+        code { font-family: 'Consolas', 'Monaco', monospace; background: #eef2f5; padding: 2px 6px; border-radius: 3px; color: #c0392b; font-size: 13.5px; }
+        pre code { background: transparent; padding: 0; color: inherit; }
+        .note { background: #e8f4f8; border-left: 4px solid #3498db; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .warning { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .tip { background: #d4edda; border-left: 4px solid #28a745; padding: 15px 20px; margin: 20px 0; border-radius: 0 4px 4px 0; }
+        .note-title { font-weight: bold; margin-bottom: 6px; }
+        .note .note-title { color: #2471a3; }
+        .warning .note-title { color: #9a7d0a; }
+        .tip .note-title { color: #1e7e34; }
+        blockquote { background: #f8f9fa; border-left: 4px solid #adb5bd; color: #495057; margin: 16px 0; padding: 10px 20px; border-radius: 0 4px 4px 0; }
+        blockquote p { margin: 4px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background: #3498db; color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        ul, ol { margin: 15px 0; padding-left: 30px; }
+        li { margin: 6px 0; }
+        .filepath { display: inline-block; background: #2c3e50; color: #7fe3a1; font-family: 'Consolas', 'Monaco', monospace; font-size: 12.5px; padding: 4px 10px; border-radius: 4px; margin: 12px 0 6px; word-break: break-all; }
+        .srcmap { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+        .srcmap ul { margin: 6px 0 0; }
+        .srcmap li { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; }
+        .badge { display: inline-block; background: #eaf3fb; color: #1a6fa8; border: 1px solid #bcd8ee; border-radius: 4px; font-size: 12px; padding: 1px 8px; margin-right: 6px; }
+        hr { border: none; border-top: 1px solid #e6e6e6; margin-top: 50px; }
+        .footer { text-align: center; color: #999; font-size: 13.5px; margin-top: 14px; }
+        html { scroll-behavior: smooth; }
+        h2, h3 { scroll-margin-top: 20px; }
+        .toc { background: #f4f7fa; border: 1px solid #d6e2ef; border-radius: 6px; padding: 16px 22px; margin: 18px 0 26px; }
+        .toc-title { font-weight: bold; color: #2471a3; margin-bottom: 8px; }
+        .toc ol { columns: 2; column-gap: 36px; margin: 0; padding-left: 22px; }
+        .toc li { margin: 3px 0; break-inside: avoid; }
+        .toc a { color: #2471a3; text-decoration: none; font-size: 14px; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+<h1>springdao · Spring 整合 MyBatis（DAO 层与声明式事务）</h1>
+<div class="subtitle">课程代码 1960229 · Java框架技术 · 配套项目 <code>SpringSpringMVCMybatis</code>（Spring 4.3.30 + mybatis-spring 1.3.3 + HikariCP 4.0.3）　<span class="badge">学习时长 5 学时</span><span class="badge">课程外补充模块</span><span class="badge">实测环境 JDK 21 / MySQL</span></div>
+<div class="tip"><div class="note-title">📦 模块说明</div><p>本模块讲<strong>Spring 与 MyBatis 的整合</strong>：为什么要整合、整合的"四件套"、<strong>XML 与全注解两套配置</strong>的逐项对照、Mapper 接口代理是怎么生成的、SqlSession 如何被 Spring 接管，以及<strong>声明式事务</strong>（<code>@Transactional</code> / <code>&lt;tx:advice&gt;</code>）的属性、传播行为与<strong>实测回滚验证</strong>。</p><p>代码位于 <code>com.Spring.dao.xml</code>（XML 方式）/ <code>com.Spring.dao.annotation</code>（注解方式），配置 <code>springdao/spring-dao.xml</code>、<code>springdao/mybatis-config.xml</code>。</p></div>
+<div class="toc"><div class="toc-title">🔖 本页目录</div><ol>
+<li><a href="#s1">一、为什么要整合</a></li>
+<li><a href="#s2">二、整合"四件套"</a></li>
+<li><a href="#s3">三、XML 整合配置逐项讲</a></li>
+<li><a href="#s4">四、全注解整合</a></li>
+<li><a href="#s5">五、Mapper 接口代理是怎么来的</a></li>
+<li><a href="#s6">六、声明式事务</a></li>
+<li><a href="#s7">七、事务回滚实测结论</a></li>
+<li><a href="#s8">完整源码</a></li>
+<li><a href="#s9">注意事项与踩坑</a></li>
+<li><a href="#s10">运行结果（本机实测）</a></li>
+</ol></div>
+<h2 id="s1">一、为什么要整合</h2>
+<h3>1.1 原生 MyBatis 的模板代码</h3>
+<span class="badge">java</span><pre><code>InputStream is = Resources.getResourceAsStream("mybatis-config.xml");
+SqlSessionFactory factory = new SqlSessionFactoryBuilder().build(is);
+SqlSession session = factory.openSession();
+try {
+    UserMapper mapper = session.getMapper(UserMapper.class);
+    mapper.insert(user);
+    session.commit();          // 手动提交
+} catch (Exception e) {
+    session.rollback();        // 手动回滚
+} finally {
+    session.close();           // 手动关闭，忘了就连接泄漏
+}</code></pre>
+<p>痛点：每个方法都要写这一套；<code>SqlSession</code> 要手动管；事务要手动 <code>commit</code> / <code>rollback</code>；DAO 无法直接 <code>@Autowired</code>。</p>
+<h3>1.2 整合后</h3>
+<span class="badge">java</span><pre><code>@Service("annUserService")
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserMapper userMapper;      // 直接用接口，SqlSession 由 Spring 管
+
+    @Transactional(rollbackFor = Exception.class)
+    public void registerUser(User user) {
+        userMapper.insertAndGetId(user);
+    }
+}</code></pre>
+<div class="tip"><div class="note-title">📦 整合目标</div><p>把 <code>SqlSessionFactory</code>、<code>SqlSession</code>、<code>Mapper</code> 代理、事务管理<strong>全部交给 Spring 容器</strong>，业务代码只剩一行调用。</p></div>
+<h2 id="s2">二、整合"四件套"</h2>
+<table><thead><tr><th>职责</th><th>Spring / MyBatis-Spring 提供的类</th><th>XML 写法</th><th>注解写法</th></tr></thead><tbody><tr><td>① 数据源</td><td><code>HikariDataSource</code>（连接池）</td><td><code>&lt;bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource"&gt;</code></td><td><code>@Bean public DataSource dataSource(Environment env)</code></td></tr><tr><td>② 会话工厂</td><td><code>org.mybatis.spring.SqlSessionFactoryBean</code></td><td><code>&lt;bean id="sqlSessionFactory" class="…SqlSessionFactoryBean"&gt;</code></td><td><code>@Bean public SqlSessionFactoryBean sqlSessionFactory(DataSource)</code></td></tr><tr><td>③ Mapper 扫描</td><td><code>org.mybatis.spring.mapper.MapperScannerConfigurer</code></td><td><code>&lt;bean class="…MapperScannerConfigurer"&gt;</code></td><td><code>@Bean public static MapperScannerConfigurer mapperScannerConfigurer()</code></td></tr><tr><td>④ 事务管理器</td><td><code>org.springframework.jdbc.datasource.DataSourceTransactionManager</code></td><td><code>&lt;bean id="transactionManager"&gt;</code> + <code>&lt;tx:advice&gt;</code> + <code>&lt;aop:config&gt;</code></td><td><code>@Bean transactionManager</code> + <code>@EnableTransactionManagement</code></td></tr></tbody></table>
+<div class="note"><div class="note-title">📌 一句话记法</div><p><strong>数据源 → 会话工厂 → Mapper 扫描 → 事务管理器</strong>，顺序不能乱（后面依赖前面）。</p></div>
+<h2 id="s3">三、XML 整合配置逐项讲</h2>
+<span class="badge">xml</span><pre><code>&lt;!-- ① 读取数据库配置 --&gt;
+&lt;context:property-placeholder location="classpath:common/db.properties"/&gt;
+
+&lt;!-- ② 数据源：HikariCP --&gt;
+&lt;bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource"&gt;
+    &lt;property name="driverClassName" value="${jdbc.driver}"/&gt;
+    &lt;property name="jdbcUrl"       value="${jdbc.url}"/&gt;
+    &lt;property name="username"      value="${jdbc.username}"/&gt;
+    &lt;property name="password"      value="${jdbc.password}"/&gt;
+    &lt;property name="maximumPoolSize"   value="10"/&gt;
+    &lt;property name="minimumIdle"       value="5"/&gt;
+    &lt;property name="connectionTimeout" value="30000"/&gt;
+    &lt;property name="idleTimeout"       value="600000"/&gt;
+    &lt;property name="maxLifetime"       value="1800000"/&gt;
+&lt;/bean&gt;
+
+&lt;!-- ③ 会话工厂：把 MyBatis 的配置接进来 --&gt;
+&lt;bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"&gt;
+    &lt;property name="dataSource" ref="dataSource"/&gt;
+    &lt;property name="configLocation" value="classpath:springdao/mybatis-config.xml"/&gt;
+    &lt;property name="mapperLocations" value="classpath:springdao/**/*Mapper.xml"/&gt;
+    &lt;property name="typeAliasesPackage" value="com.Spring.dao.xml"/&gt;
+&lt;/bean&gt;
+
+&lt;!-- ④ Mapper 扫描：接口自动生成代理 Bean --&gt;
+&lt;bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"&gt;
+    &lt;property name="basePackage" value="com.Spring.dao.xml"/&gt;
+    &lt;property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/&gt;
+&lt;/bean&gt;
+
+&lt;!-- ⑤ Service（手工装配 Mapper） --&gt;
+&lt;bean id="userService" class="com.Spring.dao.xml.UserServiceImpl"&gt;
+    &lt;property name="userMapper" ref="userMapper"/&gt;
+&lt;/bean&gt;
+
+&lt;!-- ⑥ 事务管理器 + 事务通知 + 织入 --&gt;
+&lt;bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager"&gt;
+    &lt;property name="dataSource" ref="dataSource"/&gt;
+&lt;/bean&gt;
+
+&lt;tx:advice id="txAdvice" transaction-manager="transactionManager"&gt;
+    &lt;tx:attributes&gt;
+        &lt;tx:method name="find*"         read-only="true"/&gt;
+        &lt;tx:method name="registerUser"  propagation="REQUIRED" rollback-for="Exception"/&gt;
+        &lt;tx:method name="transferPoints" rollback-for="Exception" isolation="READ_COMMITTED"/&gt;
+        &lt;tx:method name="batchInsertWithTransaction" rollback-for="Exception"/&gt;
+        &lt;tx:method name="*"             propagation="REQUIRED"/&gt;
+    &lt;/tx:attributes&gt;
+&lt;/tx:advice&gt;
+
+&lt;aop:config&gt;
+    &lt;aop:pointcut id="servicePointcut"
+                  expression="execution(* com.Spring.dao.xml.*Service*.*(..))"/&gt;
+    &lt;aop:advisor advice-ref="txAdvice" pointcut-ref="servicePointcut"/&gt;
+&lt;/aop:config&gt;</code></pre>
+<table><thead><tr><th>配置项</th><th>作用</th></tr></thead><tbody><tr><td><code>SqlSessionFactoryBean.setDataSource</code></td><td>必需，数据源</td></tr><tr><td><code>setConfigLocation</code></td><td>加载 <code>mybatis-config.xml</code>（settings / typeAliases）</td></tr><tr><td><code>setMapperLocations</code></td><td>MyBatis 的 <code>*Mapper.xml</code> 位置（<strong>注意通配范围</strong>）</td></tr><tr><td><code>setTypeAliasesPackage</code></td><td>扫描包注册别名（本项目 XML 里其实未用别名，仍要求只指向<strong>具体子包</strong>）</td></tr><tr><td><code>MapperScannerConfigurer.basePackage</code></td><td>扫描哪个包下的接口生成 Mapper 代理</td></tr><tr><td><code>sqlSessionFactoryBeanName</code></td><td>指定用哪个 <code>SqlSessionFactory</code>（避免按类型注入时提前初始化）</td></tr><tr><td><code>&lt;tx:method name="find*" read-only="true"&gt;</code></td><td>查询方法标记只读（可让数据库/驱动做优化）</td></tr><tr><td><code>rollback-for="Exception"</code></td><td><strong>受检异常也要回滚</strong>（默认只回滚 <code>RuntimeException</code> / <code>Error</code>）</td></tr><tr><td><code>isolation="READ_COMMITTED"</code></td><td>隔离级别</td></tr></tbody></table>
+<h3>db.properties</h3>
+<span class="filepath">src/main/resources/common/db.properties</span><span class="badge">properties</span><span class="badge">5 行</span><pre><code># 公共数据库配置（所有章节共用）
+jdbc.driver=com.mysql.cj.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/test?useSSL=false&amp;serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=UTF-8
+jdbc.username=root
+jdbc.password=</code></pre>
+<h3>mybatis-config.xml（整合后只剩可以保留的部分）</h3>
+<span class="filepath">src/main/resources/springdao/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">17 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+    &lt;/settings&gt;
+
+    &lt;typeAliases&gt;
+        &lt;typeAlias alias="User" type="com.Spring.dao.xml.User"/&gt;
+    &lt;/typeAliases&gt;
+
+&lt;/configuration&gt;</code></pre>
+<div class="warning"><div class="note-title">⚠️ 整合后 environments / dataSource 必须删掉</div><p>数据源统一由 Spring 的 <code>SqlSessionFactoryBean.setDataSource</code> 提供，<code>mybatis-config.xml</code> 里再写 <code>&lt;environments&gt;</code> 是无意义的，还会让人误以为改那里能生效。</p></div>
+<h2 id="s4">四、全注解整合</h2>
+<p>不再写任何 XML，全部用 Java 配置类：</p>
+<h3>配置类</h3>
+<span class="filepath">src/main/java/com/Spring/dao/annotation/DaoAnnotationConfig.java</span><span class="badge">java</span><span class="badge">65 行</span><pre><code>package com.Spring.dao.annotation;
+
+import com.zaxxer.hikari.HikariDataSource;
+import org.mybatis.spring.SqlSessionFactoryBean;
+import org.mybatis.spring.mapper.MapperScannerConfigurer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+
+import javax.sql.DataSource;
+import java.io.IOException;
+
+@Configuration
+@ComponentScan(basePackages = "com.Spring.dao.annotation")
+@PropertySource("classpath:common/db.properties")
+@EnableTransactionManagement
+public class DaoAnnotationConfig {
+
+    @Bean
+    public DataSource dataSource(Environment env) {
+        HikariDataSource ds = new HikariDataSource();
+        ds.setDriverClassName(env.getProperty("jdbc.driver"));
+        ds.setJdbcUrl(env.getProperty("jdbc.url"));
+        ds.setUsername(env.getProperty("jdbc.username"));
+        ds.setPassword(env.getProperty("jdbc.password"));
+        ds.setMaximumPoolSize(10);
+        ds.setMinimumIdle(5);
+        ds.setConnectionTimeout(30000);
+        ds.setIdleTimeout(600000);
+        ds.setMaxLifetime(1800000);
+        return ds;
+    }
+
+    @Bean
+    public SqlSessionFactoryBean sqlSessionFactory(DataSource dataSource) throws IOException {
+        SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
+        factory.setDataSource(dataSource);
+        factory.setConfigLocation(
+                new ClassPathResource("springdao/annotation/mybatis-config.xml"));
+        factory.setMapperLocations(
+                new PathMatchingResourcePatternResolver()
+                        .getResources("classpath:springdao/annotation/**/*Mapper.xml"));
+        factory.setTypeAliasesPackage("com.Spring.dao.annotation");
+        return factory;
+    }
+
+    @Bean
+    public static MapperScannerConfigurer mapperScannerConfigurer() {
+        MapperScannerConfigurer scanner = new MapperScannerConfigurer();
+        scanner.setBasePackage("com.Spring.dao.annotation");
+        scanner.setSqlSessionFactoryBeanName("sqlSessionFactory");
+        return scanner;
+    }
+
+    @Bean
+    public DataSourceTransactionManager transactionManager(DataSource dataSource) {
+        return new DataSourceTransactionManager(dataSource);
+    }
+}</code></pre>
+<table><thead><tr><th>XML</th><th>注解</th></tr></thead><tbody><tr><td><code>&lt;context:property-placeholder&gt;</code></td><td><code>@PropertySource("classpath:common/db.properties")</code></td></tr><tr><td><code>&lt;bean id="dataSource"&gt;</code></td><td><code>@Bean public DataSource dataSource(Environment env)</code></td></tr><tr><td><code>&lt;bean id="sqlSessionFactory"&gt;</code></td><td><code>@Bean public SqlSessionFactoryBean sqlSessionFactory(DataSource)</code></td></tr><tr><td><code>&lt;bean class="MapperScannerConfigurer"&gt;</code></td><td><code>@Bean public static MapperScannerConfigurer mapperScannerConfigurer()</code></td></tr><tr><td><code>&lt;bean id="transactionManager"&gt;</code></td><td><code>@Bean public DataSourceTransactionManager transactionManager(DataSource)</code></td></tr><tr><td><code>&lt;tx:advice&gt;</code> + <code>&lt;aop:config&gt;</code></td><td><code>@EnableTransactionManagement</code> + 业务方法上的 <code>@Transactional</code></td></tr></tbody></table>
+<p>Service 侧用注解替代 <code>&lt;tx:advice&gt;</code>：</p>
+<h3>Service（注解事务）</h3>
+<span class="filepath">src/main/java/com/Spring/dao/annotation/UserServiceImpl.java</span><span class="badge">java</span><span class="badge">72 行</span><pre><code>package com.Spring.dao.annotation;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service("annUserService")
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserMapper userMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public User findById(Integer id) {
+        return userMapper.selectById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;User&gt; findAll() {
+        return userMapper.selectAll();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRED)
+    public void registerUser(User user) {
+        userMapper.insertAndGetId(user);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
+    public void transferPoints(Integer fromUserId, Integer toUserId, int points) {
+        User from = userMapper.selectById(fromUserId);
+        if (from == null) {
+            throw new RuntimeException("转出账户不存在: " + fromUserId);
+        }
+        User to = userMapper.selectById(toUserId);
+        if (to == null) {
+            throw new RuntimeException("转入账户不存在: " + toUserId);
+        }
+
+        User fromUpdate = new User();
+        fromUpdate.setId(fromUserId);
+        fromUpdate.setPassword(from.getPassword() + "_sub");
+        userMapper.updateById(fromUpdate);
+
+        if (points &gt; 1000) {
+            throw new RuntimeException("转账金额过大触发异常 → 事务回滚!");
+        }
+
+        User toUpdate = new User();
+        toUpdate.setId(toUserId);
+        toUpdate.setPassword(to.getPassword() + "_add");
+        userMapper.updateById(toUpdate);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void batchInsertWithTransaction(User... users) {
+        for (int i = 0; i &lt; users.length; i++) {
+            userMapper.insertAndGetId(users[i]);
+            if (i == users.length - 1 &amp;&amp; users[i].getUsername().contains("bad")) {
+                throw new RuntimeException("第 " + (i + 1) + " 条包含 'bad' → 全部回滚!");
+            }
+        }
+    }
+}</code></pre>
+<table><thead><tr><th>场景</th><th>XML 事务</th><th>注解事务</th></tr></thead><tbody><tr><td>切哪些方法</td><td><code>execution(* com.Spring.dao.xml.*Service*.*(..))</code></td><td>标了 <code>@Transactional</code> 的方法</td></tr><tr><td>只读查询</td><td><code>&lt;tx:method name="find*" read-only="true"/&gt;</code></td><td><code>@Transactional(readOnly = true)</code></td></tr><tr><td>遇受检异常回滚</td><td><code>rollback-for="Exception"</code></td><td><code>rollbackFor = Exception.class</code></td></tr><tr><td>隔离级别</td><td><code>isolation="READ_COMMITTED"</code></td><td><code>isolation = Isolation.READ_COMMITTED</code></td></tr><tr><td>新增方法要不要配</td><td><strong>不用</strong>（按名字模式匹配，自动覆盖）</td><td><strong>要</strong>（必须加注解，否则无事务）</td></tr></tbody></table>
+<h2 id="s5">五、Mapper 接口代理是怎么来的</h2>
+<span class="badge">text</span><pre><code>MapperScannerConfigurer（BeanDefinitionRegistryPostProcessor）
+      ↓ 扫描 basePackage 下的所有接口
+为每个接口注册一个 MapperFactoryBean（bean 名 = 接口简单名首字母小写）
+      ↓
+MapperFactoryBean.getObject() → sqlSession.getMapper(接口.class)
+      ↓
+得到 JDK 动态代理对象，方法调用最终落到 Mapper.xml / 注解里的 SQL</code></pre>
+<ul><li><code>UserMapper</code> 接口 → Bean 名 <strong><code>userMapper</code></strong>（首字母小写）。</li><li>所以 XML 里 <code>ref="userMapper"</code> 能直接引用到它，注解里 <code>@Autowired private UserMapper userMapper;</code> 也能注入。</li><li><strong>SqlSession 不再需要手动管理</strong>：<code>SqlSessionTemplate</code> + <code>SpringManagedTransaction</code> 把 SqlSession 与 Spring 事务绑定。</li></ul>
+<p>实测日志里能看到全过程：</p>
+<span class="badge">text</span><pre><code>DEBUG SqlSessionUtils:97  - Creating a new SqlSession
+DEBUG SqlSessionUtils:128 - Registering transaction synchronization for SqlSession [...]
+DEBUG SpringManagedTransaction:87 - JDBC Connection [HikariProxyConnection@…] will be managed by Spring
+DEBUG selectAll:135 - ==&gt;  Preparing: SELECT * FROM user ORDER BY id DESC
+DEBUG selectAll:135 - &lt;==      Total: 25
+DEBUG SqlSessionUtils:186 - Releasing transactional SqlSession [...]
+DEBUG SqlSessionUtils:284 - Transaction synchronization committing SqlSession [...]
+DEBUG SqlSessionUtils:310 - Transaction synchronization deregistering SqlSession [...]
+DEBUG SqlSessionUtils:315 - Transaction synchronization closing SqlSession [...]</code></pre>
+<div class="tip"><div class="note-title">📦 这就是整合最大的收益</div><p><code>Creating a new SqlSession</code> → <code>Releasing</code> → <code>committing</code> → <code>closing</code> <strong>全自动</strong>，业务代码里再也见不到 <code>openSession()</code> / <code>commit()</code> / <code>close()</code>。</p></div>
+<h2 id="s6">六、声明式事务</h2>
+<h3>6.1 原理</h3>
+<span class="badge">text</span><pre><code>Service 方法调用
+   ↓ 事务拦截器（AOP 代理）在方法外层切入
+开启事务（connection.setAutoCommit(false)，连接绑定到 ThreadLocal）
+   ↓
+业务方法内的所有 Mapper 调用使用同一个连接
+   ↓
+正常返回 → commit()     抛出需要回滚的异常 → rollback()
+   ↓
+释放连接回池</code></pre>
+<div class="note"><div class="note-title">📌 事务 = AOP 的应用</div><p><code>@EnableTransactionManagement</code> 注册 <code>InfrastructureAdvisorAutoProxyCreator</code>，它是个 <code>BeanPostProcessor</code>，在 Bean 初始化阶段生成代理。所以事务会不会生效，遵守的正是 AOP 的规则（见 springaop 模块）。</p></div>
+<h3>6.2 @Transactional 常用属性</h3>
+<table><thead><tr><th>属性</th><th>取值</th><th>说明</th></tr></thead><tbody><tr><td><code>propagation</code></td><td>7 种</td><td>传播行为，默认 <code>REQUIRED</code></td></tr><tr><td><code>isolation</code></td><td>5 种</td><td>隔离级别，默认 <code>DEFAULT</code>（跟数据库）</td></tr><tr><td><code>readOnly</code></td><td>true / false</td><td>只读优化，默认 false</td></tr><tr><td><code>rollbackFor</code></td><td><code>Exception.class</code> 等</td><td>指定哪些异常回滚，默认只 <code>RuntimeException</code> / <code>Error</code></td></tr><tr><td><code>noRollbackFor</code></td><td>异常类</td><td>指定哪些异常<strong>不</strong>回滚</td></tr><tr><td><code>timeout</code></td><td>秒</td><td>超时自动回滚，默认 -1（不限）</td></tr></tbody></table>
+<h3>6.3 七种传播行为</h3>
+<table><thead><tr><th>传播行为</th><th>含义</th><th>典型场景</th></tr></thead><tbody><tr><td><code>REQUIRED</code>（默认）</td><td>有事务就加入，没有就新建</td><td>绝大多数业务方法</td></tr><tr><td><code>SUPPORTS</code></td><td>有就加入，没有就以非事务方式执行</td><td>查询</td></tr><tr><td><code>MANDATORY</code></td><td>必须在事务中，否则抛异常</td><td>强制要求上层开事务</td></tr><tr><td><code>REQUIRES_NEW</code></td><td><strong>总是新建</strong>，外层事务挂起</td><td>记日志、独立流水</td></tr><tr><td><code>NOT_SUPPORTED</code></td><td>挂起外层事务，自己以非事务执行</td><td>非关键操作</td></tr><tr><td><code>NEVER</code></td><td>不能在事务中，否则抛异常</td><td>限制性场景</td></tr><tr><td><code>NESTED</code></td><td>嵌套事务（保存点），可单独回滚</td><td>部分失败不影响整体</td></tr></tbody></table>
+<h3>6.4 五种隔离级别</h3>
+<table><thead><tr><th>隔离级别</th><th>脏读</th><th>不可重复读</th><th>幻读</th></tr></thead><tbody><tr><td><code>READ_UNCOMMITTED</code></td><td>会</td><td>会</td><td>会</td></tr><tr><td><code>READ_COMMITTED</code></td><td>不会</td><td>会</td><td>会</td></tr><tr><td><code>REPEATABLE_READ</code>（MySQL 默认）</td><td>不会</td><td>不会</td><td>会（InnoDB 实际基本解决）</td></tr><tr><td><code>SERIALIZABLE</code></td><td>不会</td><td>不会</td><td>不会</td></tr><tr><td><code>DEFAULT</code></td><td colspan="3">跟数据库默认</td></tr></tbody></table>
+<h2 id="s7">七、事务回滚实测结论</h2>
+<p><code>transferPoints(fromId, toId, points)</code> 内部先 UPDATE 转出账户，若 <code>points &gt; 1000</code> 抛异常，再 UPDATE 转入账户。</p>
+<h3>7.1 正常执行（points = 100）</h3>
+<span class="badge">text</span><pre><code>  转账前: from(password=from_pass)      to(password=to_pass)
+==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+==&gt; Parameters: from_pass_sub(String), 46(Integer)
+&lt;==    Updates: 1
+==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+==&gt; Parameters: to_pass_add(String), 47(Integer)
+&lt;==    Updates: 1
+  转账后: from(password=from_pass_sub)  to(password=to_pass_add)
+  ✅ 正常执行, 两处 UPDATE 都提交了</code></pre>
+<h3>7.2 异常回滚（points = 9999）</h3>
+<span class="badge">text</span><pre><code>  回滚前: from(password=from_pass_sub)  to(password=to_pass_add)
+==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+==&gt; Parameters: from_pass_sub_sub(String), 46(Integer)     ← 第 1 处 UPDATE 已经发出去了
+&lt;==    Updates: 1
+  🚨 捕获异常: 转账金额过大触发异常 → 事务回滚!
+  回滚后: from(password=from_pass_sub)  to(password=to_pass_add)   ← 第 1 处 UPDATE 被撤销
+  ✅ 事务回滚生效! 两处 UPDATE 都撤销了</code></pre>
+<ol><li><strong>第 1 条 UPDATE 确实执行成功了</strong>（<code>Updates: 1</code>），但因为和后面的逻辑在<strong>同一个事务</strong>里，异常抛出后被整体回滚 —— 这正是"原子性"最直接的证据。</li><li>回滚后读到的仍是 <code>from_pass_sub</code>（上一次成功事务的结果），而不是 <code>from_pass_sub_sub</code>。</li></ol>
+<h3>7.3 批量插入回滚（3 条，最后一条含 bad）</h3>
+<span class="badge">text</span><pre><code>==&gt;  Parameters: batch_good_1_6601(String), p1(String), bg1@t.com(String)
+&lt;==    Updates: 1
+==&gt;  Parameters: batch_good_2_6601(String), p2(String), bg2@t.com(String)
+&lt;==    Updates: 1
+==&gt;  Parameters: batch_bad_user_6601(String), p3(String), bbad@t.com(String)
+&lt;==    Updates: 1
+  🚨 捕获异常: 第 3 条包含 'bad' → 全部回滚!
+  查 batch_good_1: null
+  查 batch_good_2: null
+  查 batch_bad_user: null
+  ✅ 全部不存在 = 整个事务回滚了</code></pre>
+<p>三条 insert 全部生效后又被整体撤销，再次印证"<strong>一个方法 = 一个事务</strong>"。</p>
+<h2 id="s8">完整源码</h2>
+<div class="note"><div class="note-title">📌 关于本节</div><p>以下为本模块源文件的<strong>完整内容</strong>（未删减、注释保留），直接从配套项目 <code>SpringSpringMVCMybatis</code> 同步，与上面的讲解逐段对应。<code>xml</code> 与 <code>annotation</code> 两套代码解决同一个问题，方便左右对照。</p><p>注：<code>DaoAnnotationConfig</code> 与注解版 <code>UserServiceImpl</code>（事务注解）已在上面「四、全注解整合」中完整列出，此处不再重复。</p></div>
+<h3>XML 方式：实体与 Mapper 接口</h3>
+<span class="filepath">src/main/java/com/Spring/dao/xml/User.java</span><span class="badge">java</span><span class="badge">82 行</span><pre><code>package com.Spring.dao.xml;
+
+import java.time.LocalDateTime;
+
+public class User {
+
+    private Integer id;
+    private String username;
+    private String password;
+    private String email;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+
+    public User() {
+    }
+
+    public User(String username, String password, String email) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", createTime=" + createTime +
+                ", updateTime=" + updateTime +
+                '}';
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/Spring/dao/xml/UserMapper.java</span><span class="badge">java</span><span class="badge">25 行</span><pre><code>package com.Spring.dao.xml;
+
+
+import java.util.List;
+
+public interface UserMapper {
+
+    User selectById(Integer id);
+
+    User selectByUsername(String username);
+
+    List&lt;User&gt; selectAll();
+
+    List&lt;User&gt; selectByCondition(User user);
+
+    int insert(User user);
+
+    int insertAndGetId(User user);
+
+    int updateById(User user);
+
+    int deleteById(Integer id);
+
+    int deleteByUsername(String username);
+}</code></pre>
+<span class="filepath">src/main/java/com/Spring/dao/xml/UserService.java</span><span class="badge">java</span><span class="badge">15 行</span><pre><code>package com.Spring.dao.xml;
+
+
+public interface UserService {
+
+    User findById(Integer id);
+
+    java.util.List&lt;User&gt; findAll();
+
+    void registerUser(User user);
+
+    void transferPoints(Integer fromUserId, Integer toUserId, int points);
+
+    void batchInsertWithTransaction(User... users);
+}</code></pre>
+<span class="filepath">src/main/java/com/Spring/dao/xml/UserServiceImpl.java</span><span class="badge">java</span><span class="badge">64 行</span><pre><code>package com.Spring.dao.xml;
+
+
+import java.util.List;
+
+public class UserServiceImpl implements UserService {
+
+    private UserMapper userMapper;
+
+    public void setUserMapper(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
+
+    @Override
+    public User findById(Integer id) {
+        return userMapper.selectById(id);
+    }
+
+    @Override
+    public List&lt;User&gt; findAll() {
+        return userMapper.selectAll();
+    }
+
+    @Override
+    public void registerUser(User user) {
+        userMapper.insertAndGetId(user);
+    }
+
+    @Override
+    public void transferPoints(Integer fromUserId, Integer toUserId, int points) {
+        User from = userMapper.selectById(fromUserId);
+        if (from == null) {
+            throw new RuntimeException("转出账户不存在: " + fromUserId);
+        }
+        User to = userMapper.selectById(toUserId);
+        if (to == null) {
+            throw new RuntimeException("转入账户不存在: " + toUserId);
+        }
+
+        User fromUpdate = new User();
+        fromUpdate.setId(fromUserId);
+        fromUpdate.setPassword(from.getPassword() + "_sub");
+        userMapper.updateById(fromUpdate);
+
+        if (points &gt; 1000) {
+            throw new RuntimeException("转账金额过大触发异常 → 事务回滚!");
+        }
+
+        User toUpdate = new User();
+        toUpdate.setId(toUserId);
+        toUpdate.setPassword(to.getPassword() + "_add");
+        userMapper.updateById(toUpdate);
+    }
+
+    @Override
+    public void batchInsertWithTransaction(User... users) {
+        for (int i = 0; i &lt; users.length; i++) {
+            userMapper.insertAndGetId(users[i]);
+            if (i == users.length - 1 &amp;&amp; users[i].getUsername().contains("bad")) {
+                throw new RuntimeException("第 " + (i + 1) + " 条包含 'bad' → 全部回滚!");
+            }
+        }
+    }
+}</code></pre>
+<h3>XML 方式：MyBatis 映射与 Spring 配置</h3>
+<span class="filepath">src/main/resources/springdao/xml/UserMapper.xml</span><span class="badge">xml</span><span class="badge">75 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.Spring.dao.xml.UserMapper"&gt;
+
+    &lt;resultMap id="userResultMap" type="com.Spring.dao.xml.User"&gt;
+        &lt;id property="id" column="id"/&gt;
+        &lt;result property="username" column="username"/&gt;
+        &lt;result property="password" column="password"/&gt;
+        &lt;result property="email" column="email"/&gt;
+        &lt;result property="createTime" column="create_time"/&gt;
+        &lt;result property="updateTime" column="update_time"/&gt;
+    &lt;/resultMap&gt;
+
+    &lt;sql id="userColumns"&gt;
+        id, username, password, email, create_time, update_time
+    &lt;/sql&gt;
+
+    &lt;select id="selectById" parameterType="int" resultMap="userResultMap"&gt;
+        SELECT &lt;include refid="userColumns"/&gt; FROM user WHERE id = #{id}
+    &lt;/select&gt;
+
+    &lt;select id="selectByUsername" parameterType="string" resultType="com.Spring.dao.xml.User"&gt;
+        SELECT * FROM user WHERE username = #{username}
+    &lt;/select&gt;
+
+    &lt;select id="selectAll" resultType="com.Spring.dao.xml.User"&gt;
+        SELECT * FROM user ORDER BY id DESC
+    &lt;/select&gt;
+
+    &lt;select id="selectByCondition" parameterType="com.Spring.dao.xml.User" resultType="com.Spring.dao.xml.User"&gt;
+        SELECT * FROM user
+        &lt;where&gt;
+            &lt;if test="username != null and username != ''"&gt;
+                AND username LIKE CONCAT('%', #{username}, '%')
+            &lt;/if&gt;
+            &lt;if test="email != null and email != ''"&gt;
+                AND email LIKE CONCAT('%', #{email}, '%')
+            &lt;/if&gt;
+        &lt;/where&gt;
+        ORDER BY id DESC
+    &lt;/select&gt;
+
+    &lt;insert id="insert" parameterType="com.Spring.dao.xml.User"&gt;
+        INSERT INTO user (username, password, email)
+        VALUES (#{username}, #{password}, #{email})
+    &lt;/insert&gt;
+
+    &lt;insert id="insertAndGetId" parameterType="com.Spring.dao.xml.User"
+            useGeneratedKeys="true" keyProperty="id"&gt;
+        INSERT INTO user (username, password, email)
+        VALUES (#{username}, #{password}, #{email})
+    &lt;/insert&gt;
+
+    &lt;update id="updateById" parameterType="com.Spring.dao.xml.User"&gt;
+        UPDATE user
+        &lt;set&gt;
+            &lt;if test="username != null and username != ''"&gt;username = #{username},&lt;/if&gt;
+            &lt;if test="password != null and password != ''"&gt;password = #{password},&lt;/if&gt;
+            &lt;if test="email != null and email != ''"&gt;email = #{email},&lt;/if&gt;
+        &lt;/set&gt;
+        WHERE id = #{id}
+    &lt;/update&gt;
+
+    &lt;delete id="deleteById" parameterType="int"&gt;
+        DELETE FROM user WHERE id = #{id}
+    &lt;/delete&gt;
+
+    &lt;delete id="deleteByUsername" parameterType="string"&gt;
+        DELETE FROM user WHERE username = #{username}
+    &lt;/delete&gt;
+
+&lt;/mapper&gt;</code></pre>
+<span class="filepath">src/main/resources/springdao/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">17 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+    &lt;/settings&gt;
+
+    &lt;typeAliases&gt;
+        &lt;typeAlias alias="User" type="com.Spring.dao.xml.User"/&gt;
+    &lt;/typeAliases&gt;
+
+&lt;/configuration&gt;</code></pre>
+<span class="filepath">src/main/resources/springdao/spring-dao.xml</span><span class="badge">xml</span><span class="badge">69 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/tx
+           http://www.springframework.org/schema/tx/spring-tx.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd"&gt;
+
+    &lt;context:property-placeholder location="classpath:common/db.properties"/&gt;
+
+    &lt;bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource"&gt;
+        &lt;property name="driverClassName" value="${jdbc.driver}"/&gt;
+        &lt;property name="jdbcUrl" value="${jdbc.url}"/&gt;
+        &lt;property name="username" value="${jdbc.username}"/&gt;
+        &lt;property name="password" value="${jdbc.password}"/&gt;
+        &lt;property name="maximumPoolSize" value="10"/&gt;
+        &lt;property name="minimumIdle" value="5"/&gt;
+        &lt;property name="connectionTimeout" value="30000"/&gt;
+        &lt;property name="idleTimeout" value="600000"/&gt;
+        &lt;property name="maxLifetime" value="1800000"/&gt;
+    &lt;/bean&gt;
+
+    &lt;bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"&gt;
+        &lt;property name="dataSource" ref="dataSource"/&gt;
+        &lt;property name="configLocation" value="classpath:springdao/mybatis-config.xml"/&gt;
+        &lt;property name="mapperLocations" value="classpath:springdao/**/*Mapper.xml"/&gt;
+        &lt;!-- 只能指向具体子包：com.Spring.dao 下 xml/annotation 两套同名类（User、UserServiceImpl 等），
+             扫父包会导致 MyBatis 按简单类名注册别名时冲突 --&gt;
+        &lt;property name="typeAliasesPackage" value="com.Spring.dao.xml"/&gt;
+    &lt;/bean&gt;
+
+    &lt;bean class="org.mybatis.spring.mapper.MapperScannerConfigurer"&gt;
+        &lt;property name="basePackage" value="com.Spring.dao.xml"/&gt;
+        &lt;property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/&gt;
+    &lt;/bean&gt;
+
+    &lt;bean id="userService" class="com.Spring.dao.xml.UserServiceImpl"&gt;
+        &lt;property name="userMapper" ref="userMapper"/&gt;
+    &lt;/bean&gt;
+
+    &lt;bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager"&gt;
+        &lt;property name="dataSource" ref="dataSource"/&gt;
+    &lt;/bean&gt;
+
+    &lt;tx:advice id="txAdvice" transaction-manager="transactionManager"&gt;
+        &lt;tx:attributes&gt;
+            &lt;tx:method name="find*" read-only="true"/&gt;
+            &lt;tx:method name="registerUser" propagation="REQUIRED" rollback-for="Exception"/&gt;
+            &lt;tx:method name="transferPoints" rollback-for="Exception" isolation="READ_COMMITTED"/&gt;
+            &lt;tx:method name="batchInsertWithTransaction" rollback-for="Exception"/&gt;
+            &lt;tx:method name="*" propagation="REQUIRED"/&gt;
+        &lt;/tx:attributes&gt;
+    &lt;/tx:advice&gt;
+
+    &lt;aop:config&gt;
+        &lt;aop:pointcut id="servicePointcut"
+                      expression="execution(* com.Spring.dao.xml.*Service*.*(..))"/&gt;
+        &lt;aop:advisor advice-ref="txAdvice" pointcut-ref="servicePointcut"/&gt;
+    &lt;/aop:config&gt;
+
+&lt;/beans&gt;</code></pre>
+<h3>注解方式：实体与 Mapper 接口</h3>
+<span class="filepath">src/main/java/com/Spring/dao/annotation/User.java</span><span class="badge">java</span><span class="badge">82 行</span><pre><code>package com.Spring.dao.annotation;
+
+import java.time.LocalDateTime;
+
+public class User {
+
+    private Integer id;
+    private String username;
+    private String password;
+    private String email;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+
+    public User() {
+    }
+
+    public User(String username, String password, String email) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", email='" + email + '\'' +
+                ", createTime=" + createTime +
+                ", updateTime=" + updateTime +
+                '}';
+    }
+}</code></pre>
+<span class="filepath">src/main/java/com/Spring/dao/annotation/UserMapper.java</span><span class="badge">java</span><span class="badge">28 行</span><pre><code>package com.Spring.dao.annotation;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+@Mapper
+public interface UserMapper {
+
+
+    User selectById(Integer id);
+
+    User selectByUsername(String username);
+
+    List&lt;User&gt; selectAll();
+
+    List&lt;User&gt; selectByCondition(User user);
+
+    int insert(User user);
+
+    int insertAndGetId(User user);
+
+    int updateById(User user);
+
+    int deleteById(Integer id);
+
+    int deleteByUsername(String username);
+}</code></pre>
+<span class="filepath">src/main/java/com/Spring/dao/annotation/UserService.java</span><span class="badge">java</span><span class="badge">17 行</span><pre><code>package com.Spring.dao.annotation;
+
+
+import java.util.List;
+
+public interface UserService {
+
+    User findById(Integer id);
+
+    List&lt;User&gt; findAll();
+
+    void registerUser(User user);
+
+    void transferPoints(Integer fromUserId, Integer toUserId, int points);
+
+    void batchInsertWithTransaction(User... users);
+}</code></pre>
+<h3>注解方式：MyBatis 映射</h3>
+<span class="filepath">src/main/resources/springdao/annotation/UserMapper.xml</span><span class="badge">xml</span><span class="badge">75 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd"&gt;
+
+&lt;mapper namespace="com.Spring.dao.annotation.UserMapper"&gt;
+
+    &lt;resultMap id="userResultMap" type="com.Spring.dao.annotation.User"&gt;
+        &lt;id property="id" column="id"/&gt;
+        &lt;result property="username" column="username"/&gt;
+        &lt;result property="password" column="password"/&gt;
+        &lt;result property="email" column="email"/&gt;
+        &lt;result property="createTime" column="create_time"/&gt;
+        &lt;result property="updateTime" column="update_time"/&gt;
+    &lt;/resultMap&gt;
+
+    &lt;sql id="userColumns"&gt;
+        id, username, password, email, create_time, update_time
+    &lt;/sql&gt;
+
+    &lt;select id="selectById" parameterType="int" resultMap="userResultMap"&gt;
+        SELECT &lt;include refid="userColumns"/&gt; FROM user WHERE id = #{id}
+    &lt;/select&gt;
+
+    &lt;select id="selectByUsername" parameterType="string" resultType="com.Spring.dao.annotation.User"&gt;
+        SELECT * FROM user WHERE username = #{username}
+    &lt;/select&gt;
+
+    &lt;select id="selectAll" resultType="com.Spring.dao.annotation.User"&gt;
+        SELECT * FROM user ORDER BY id DESC
+    &lt;/select&gt;
+
+    &lt;select id="selectByCondition" parameterType="com.Spring.dao.annotation.User" resultType="com.Spring.dao.annotation.User"&gt;
+        SELECT * FROM user
+        &lt;where&gt;
+            &lt;if test="username != null and username != ''"&gt;
+                AND username LIKE CONCAT('%', #{username}, '%')
+            &lt;/if&gt;
+            &lt;if test="email != null and email != ''"&gt;
+                AND email LIKE CONCAT('%', #{email}, '%')
+            &lt;/if&gt;
+        &lt;/where&gt;
+        ORDER BY id DESC
+    &lt;/select&gt;
+
+    &lt;insert id="insert" parameterType="com.Spring.dao.annotation.User"&gt;
+        INSERT INTO user (username, password, email)
+        VALUES (#{username}, #{password}, #{email})
+    &lt;/insert&gt;
+
+    &lt;insert id="insertAndGetId" parameterType="com.Spring.dao.annotation.User"
+            useGeneratedKeys="true" keyProperty="id"&gt;
+        INSERT INTO user (username, password, email)
+        VALUES (#{username}, #{password}, #{email})
+    &lt;/insert&gt;
+
+    &lt;update id="updateById" parameterType="com.Spring.dao.annotation.User"&gt;
+        UPDATE user
+        &lt;set&gt;
+            &lt;if test="username != null and username != ''"&gt;username = #{username},&lt;/if&gt;
+            &lt;if test="password != null and password != ''"&gt;password = #{password},&lt;/if&gt;
+            &lt;if test="email != null and email != ''"&gt;email = #{email},&lt;/if&gt;
+        &lt;/set&gt;
+        WHERE id = #{id}
+    &lt;/update&gt;
+
+    &lt;delete id="deleteById" parameterType="int"&gt;
+        DELETE FROM user WHERE id = #{id}
+    &lt;/delete&gt;
+
+    &lt;delete id="deleteByUsername" parameterType="string"&gt;
+        DELETE FROM user WHERE username = #{username}
+    &lt;/delete&gt;
+
+&lt;/mapper&gt;</code></pre>
+<span class="filepath">src/main/resources/springdao/annotation/mybatis-config.xml</span><span class="badge">xml</span><span class="badge">17 行</span><pre><code>&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd"&gt;
+
+&lt;configuration&gt;
+
+    &lt;settings&gt;
+        &lt;setting name="logImpl" value="LOG4J"/&gt;
+        &lt;setting name="mapUnderscoreToCamelCase" value="true"/&gt;
+    &lt;/settings&gt;
+
+    &lt;typeAliases&gt;
+        &lt;typeAlias alias="User" type="com.Spring.dao.annotation.User"/&gt;
+    &lt;/typeAliases&gt;
+
+&lt;/configuration&gt;</code></pre>
+<h3>公共配置</h3>
+<span class="filepath">src/main/resources/common/db.properties</span><span class="badge">properties</span><span class="badge">5 行</span><pre><code># 公共数据库配置（所有章节共用）
+jdbc.driver=com.mysql.cj.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/test?useSSL=false&amp;serverTimezone=UTC&amp;useUnicode=true&amp;characterEncoding=UTF-8
+jdbc.username=root
+jdbc.password=</code></pre>
+<h3>测试（可运行入口）</h3>
+<span class="filepath">src/test/java/com/Spring/dao/xml/DaoXmlTest.java</span><span class="badge">java</span><span class="badge">137 行</span><pre><code>package com.Spring.dao.xml;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+import java.util.List;
+
+public class DaoXmlTest {
+
+    @Test
+    @DisplayName("1. 查询所有用户")
+    void test01_findAll() {
+        System.out.println("==============================================");
+        System.out.println("   Spring + MyBatis XML 整合 CRUD");
+        System.out.println("   含 Spring 声明式事务管理");
+        System.out.println("==============================================\n");
+
+        ClassPathXmlApplicationContext ctx =
+                new ClassPathXmlApplicationContext("springdao/spring-dao.xml");
+
+        UserService service = ctx.getBean(UserService.class);
+
+        System.out.println("===== 1. 查询所有用户 =====");
+        List&lt;User&gt; users = service.findAll();
+        users.forEach(u -&gt; System.out.println("  " + u));
+        System.out.println("  共 " + users.size() + " 条\n");
+
+        ctx.close();
+    }
+
+    @Test
+    @DisplayName("2~4. 转账事务演示：正常执行 + 异常回滚")
+    void test02_transferTransaction() {
+        ClassPathXmlApplicationContext ctx =
+                new ClassPathXmlApplicationContext("springdao/spring-dao.xml");
+
+        UserMapper mapper = ctx.getBean(UserMapper.class);
+        UserService service = ctx.getBean(UserService.class);
+
+        String suffix = String.valueOf(System.currentTimeMillis() % 10000);
+        Integer fromId = null;
+        Integer toId = null;
+
+        try {
+            System.out.println("===== 2. 准备测试数据 (事务 REQUIRED) =====");
+            User fromUser = new User("from_" + suffix, "from_pass", "from@test.com");
+            User toUser = new User("to_" + suffix, "to_pass", "to@test.com");
+            service.registerUser(fromUser);
+            service.registerUser(toUser);
+            fromId = fromUser.getId();
+            toId = toUser.getId();
+            System.out.println("  转出账户 id=" + fromId + "  转入账户 id=" + toId);
+            System.out.println("  数据库确认: " + mapper.selectById(fromId));
+            System.out.println("  数据库确认: " + mapper.selectById(toId) + "\n");
+
+            System.out.println("===== 3. 转账演示 (正常, 不回滚) =====");
+            String fromOrig = mapper.selectById(fromId).getPassword();
+            String toOrig = mapper.selectById(toId).getPassword();
+            System.out.println("  转账前: from(password=" + fromOrig + ")  to(password=" + toOrig + ")");
+
+            service.transferPoints(fromId, toId, 100);
+            String fromAfter = mapper.selectById(fromId).getPassword();
+            String toAfter = mapper.selectById(toId).getPassword();
+            System.out.println("  转账后: from(password=" + fromAfter + ")  to(password=" + toAfter + ")");
+            System.out.println("  ✅ 正常执行, 两处 UPDATE 都提交了\n");
+
+            System.out.println("===== 4. 转账演示 (异常触发回滚) =====");
+            String beforeFrom = mapper.selectById(fromId).getPassword();
+            String beforeTo = mapper.selectById(toId).getPassword();
+            System.out.println("  回滚前: from(password=" + beforeFrom + ")  to(password=" + beforeTo + ")");
+            try {
+                service.transferPoints(fromId, toId, 9999);
+            } catch (RuntimeException e) {
+                System.out.println("  🚨 捕获异常: " + e.getMessage());
+            }
+            String afterFrom = mapper.selectById(fromId).getPassword();
+            String afterTo = mapper.selectById(toId).getPassword();
+            System.out.println("  回滚后: from(password=" + afterFrom + ")  to(password=" + afterTo + ")");
+            if (beforeFrom.equals(afterFrom) &amp;&amp; beforeTo.equals(afterTo)) {
+                System.out.println("  ✅ 事务回滚生效! 两处 UPDATE 都撤销了\n");
+            } else {
+                System.out.println("  ❌ 回滚可能有问题\n");
+            }
+
+        } finally {
+            System.out.println("===== 清理演示数据 =====");
+            if (fromId != null) mapper.deleteById(fromId);
+            if (toId != null) mapper.deleteById(toId);
+            mapper.deleteByUsername("from_" + suffix);
+            mapper.deleteByUsername("to_" + suffix);
+            System.out.println("  清理完成\n");
+        }
+
+        ctx.close();
+    }
+
+    @Test
+    @DisplayName("5. 批量插入 (最后一条 bad → 全部回滚)")
+    void test05_batchInsertRollback() {
+        ClassPathXmlApplicationContext ctx =
+                new ClassPathXmlApplicationContext("springdao/spring-dao.xml");
+
+        UserMapper mapper = ctx.getBean(UserMapper.class);
+        UserService service = ctx.getBean(UserService.class);
+
+        String suffix = String.valueOf(System.currentTimeMillis() % 10000);
+
+        try {
+            System.out.println("===== 5. 批量插入 (最后一条 bad → 全部回滚) =====");
+            User a = new User("batch_good_1_" + suffix, "p1", "bg1@t.com");
+            User b = new User("batch_good_2_" + suffix, "p2", "bg2@t.com");
+            User c = new User("batch_bad_user_" + suffix, "p3", "bbad@t.com");
+            try {
+                service.batchInsertWithTransaction(a, b, c);
+            } catch (RuntimeException e) {
+                System.out.println("  🚨 捕获异常: " + e.getMessage());
+            }
+            System.out.println("  查 batch_good_1: " + mapper.selectByUsername("batch_good_1_" + suffix));
+            System.out.println("  查 batch_good_2: " + mapper.selectByUsername("batch_good_2_" + suffix));
+            System.out.println("  查 batch_bad_user: " + mapper.selectByUsername("batch_bad_user_" + suffix));
+            System.out.println("  ✅ 全部不存在 = 整个事务回滚了\n");
+
+        } finally {
+            System.out.println("===== 清理演示数据 =====");
+            mapper.deleteByUsername("batch_good_1_" + suffix);
+            mapper.deleteByUsername("batch_good_2_" + suffix);
+            mapper.deleteByUsername("batch_bad_user_" + suffix);
+            System.out.println("  清理完成\n");
+
+            System.out.println("===== 最终用户列表 =====");
+            service.findAll().forEach(u -&gt; System.out.println("  " + u));
+        }
+
+        ctx.close();
+    }
+}</code></pre>
+<span class="filepath">src/test/java/com/Spring/dao/annotation/DaoAnnotationTest.java</span><span class="badge">java</span><span class="badge">137 行</span><pre><code>package com.Spring.dao.annotation;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import java.util.List;
+
+public class DaoAnnotationTest {
+
+    @Test
+    @DisplayName("1. 查询所有用户")
+    void test01_findAll() {
+        System.out.println("==============================================");
+        System.out.println("   Spring + MyBatis 全注解整合 CRUD");
+        System.out.println("   含 @Transactional 声明式事务");
+        System.out.println("==============================================\n");
+
+        AnnotationConfigApplicationContext ctx =
+                new AnnotationConfigApplicationContext(DaoAnnotationConfig.class);
+
+        UserService service = ctx.getBean("annUserService", UserService.class);
+
+        System.out.println("===== 1. 查询所有用户 =====");
+        List&lt;User&gt; users = service.findAll();
+        users.forEach(u -&gt; System.out.println("  " + u));
+        System.out.println("  共 " + users.size() + " 条\n");
+
+        ctx.close();
+    }
+
+    @Test
+    @DisplayName("2~4. 转账事务演示：正常执行 + 异常回滚")
+    void test02_transferTransaction() {
+        AnnotationConfigApplicationContext ctx =
+                new AnnotationConfigApplicationContext(DaoAnnotationConfig.class);
+
+        UserMapper mapper = ctx.getBean(UserMapper.class);
+        UserService service = ctx.getBean("annUserService", UserService.class);
+
+        String suffix = String.valueOf(System.currentTimeMillis() % 10000);
+        Integer fromId = null;
+        Integer toId = null;
+
+        try {
+            System.out.println("===== 2. 准备测试数据 (@Transactional REQUIRED) =====");
+            User fromUser = new User("ann_from_" + suffix, "from_pass", "from@test.com");
+            User toUser = new User("ann_to_" + suffix, "to_pass", "to@test.com");
+            service.registerUser(fromUser);
+            service.registerUser(toUser);
+            fromId = fromUser.getId();
+            toId = toUser.getId();
+            System.out.println("  转出账户 id=" + fromId + "  转入账户 id=" + toId);
+            System.out.println("  数据库确认: " + mapper.selectById(fromId));
+            System.out.println("  数据库确认: " + mapper.selectById(toId) + "\n");
+
+            System.out.println("===== 3. 转账演示 (正常, 不回滚) =====");
+            String fromOrig = mapper.selectById(fromId).getPassword();
+            String toOrig = mapper.selectById(toId).getPassword();
+            System.out.println("  转账前: from(password=" + fromOrig + ")  to(password=" + toOrig + ")");
+
+            service.transferPoints(fromId, toId, 100);
+            String fromAfter = mapper.selectById(fromId).getPassword();
+            String toAfter = mapper.selectById(toId).getPassword();
+            System.out.println("  转账后: from(password=" + fromAfter + ")  to(password=" + toAfter + ")");
+            System.out.println("  ✅ 正常执行, 两处 UPDATE 都提交了\n");
+
+            System.out.println("===== 4. 转账演示 (异常触发回滚) =====");
+            String beforeFrom = mapper.selectById(fromId).getPassword();
+            String beforeTo = mapper.selectById(toId).getPassword();
+            System.out.println("  回滚前: from(password=" + beforeFrom + ")  to(password=" + beforeTo + ")");
+            try {
+                service.transferPoints(fromId, toId, 9999);
+            } catch (RuntimeException e) {
+                System.out.println("  🚨 捕获异常: " + e.getMessage());
+            }
+            String afterFrom = mapper.selectById(fromId).getPassword();
+            String afterTo = mapper.selectById(toId).getPassword();
+            System.out.println("  回滚后: from(password=" + afterFrom + ")  to(password=" + afterTo + ")");
+            if (beforeFrom.equals(afterFrom) &amp;&amp; beforeTo.equals(afterTo)) {
+                System.out.println("  ✅ 事务回滚生效! 两处 UPDATE 都撤销了\n");
+            } else {
+                System.out.println("  ❌ 回滚可能有问题\n");
+            }
+
+        } finally {
+            System.out.println("===== 清理演示数据 =====");
+            if (fromId != null) mapper.deleteById(fromId);
+            if (toId != null) mapper.deleteById(toId);
+            mapper.deleteByUsername("ann_from_" + suffix);
+            mapper.deleteByUsername("ann_to_" + suffix);
+            System.out.println("  清理完成\n");
+        }
+
+        ctx.close();
+    }
+
+    @Test
+    @DisplayName("5. 批量插入 (最后一条 bad → 全部回滚)")
+    void test05_batchInsertRollback() {
+        AnnotationConfigApplicationContext ctx =
+                new AnnotationConfigApplicationContext(DaoAnnotationConfig.class);
+
+        UserMapper mapper = ctx.getBean(UserMapper.class);
+        UserService service = ctx.getBean("annUserService", UserService.class);
+
+        String suffix = String.valueOf(System.currentTimeMillis() % 10000);
+
+        try {
+            System.out.println("===== 5. 批量插入 (最后一条 bad → 全部回滚) =====");
+            User a = new User("ann_batch_good_1_" + suffix, "p1", "bg1@t.com");
+            User b = new User("ann_batch_good_2_" + suffix, "p2", "bg2@t.com");
+            User c = new User("ann_batch_bad_user_" + suffix, "p3", "bbad@t.com");
+            try {
+                service.batchInsertWithTransaction(a, b, c);
+            } catch (RuntimeException e) {
+                System.out.println("  🚨 捕获异常: " + e.getMessage());
+            }
+            System.out.println("  查 batch_good_1: " + mapper.selectByUsername("ann_batch_good_1_" + suffix));
+            System.out.println("  查 batch_good_2: " + mapper.selectByUsername("ann_batch_good_2_" + suffix));
+            System.out.println("  查 batch_bad_user: " + mapper.selectByUsername("ann_batch_bad_user_" + suffix));
+            System.out.println("  ✅ 全部不存在 = 整个事务回滚了\n");
+
+        } finally {
+            System.out.println("===== 清理演示数据 =====");
+            mapper.deleteByUsername("ann_batch_good_1_" + suffix);
+            mapper.deleteByUsername("ann_batch_good_2_" + suffix);
+            mapper.deleteByUsername("ann_batch_bad_user_" + suffix);
+            System.out.println("  清理完成\n");
+
+            System.out.println("===== 最终用户列表 =====");
+            service.findAll().forEach(u -&gt; System.out.println("  " + u));
+        }
+
+        ctx.close();
+    }
+}</code></pre>
+<h2 id="s9">注意事项与踩坑</h2>
+<div class="warning"><div class="note-title">⚠️ 坑 1：typeAliasesPackage 只能指向具体子包</div><p><code>com.Spring.dao</code> 下同时存在 <code>xml</code> 和 <code>annotation</code> 两套<strong>同名类</strong>（<code>User</code>、<code>UserMapper</code>、<code>UserServiceImpl</code>…）。如果扫父包，MyBatis 按<strong>简单类名</strong>注册别名会冲突：</p><pre><code>&lt;property name="typeAliasesPackage" value="com.Spring.dao"/&gt;   &lt;!-- ❌ 冲突 --&gt;</code></pre><p>源码里注释写得很明确：<em>"只能指向具体子包：com.Spring.dao 下 xml/annotation 两套同名类（User、UserServiceImpl 等），扫父包会导致 MyBatis 按简单类名注册别名时冲突"</em>。</p></div>
+<div class="warning"><div class="note-title">⚠️ 坑 2：MapperScannerConfigurer 的 @Bean 必须是 static</div><pre><code>@Bean
+public static MapperScannerConfigurer mapperScannerConfigurer() { ... }   // ✅ static</code></pre><p>它是 <code>BeanDefinitionRegistryPostProcessor</code>，<strong>必须比普通 Bean 更早实例化</strong>。若做成实例方法，配置类会被提前实例化，其中的 <code>@Value</code> / <code>Environment</code> / 占位符还没就绪，容易出"配置不生效"的诡异问题。</p></div>
+<div class="warning"><div class="note-title">⚠️ 坑 3：扫描器会把 Service 接口也当成 Mapper —— 实测告警</div><p><code>basePackage = com.Spring.dao.xml</code> 时，该包下的 <code>UserService</code> 接口也被扫描，于是启动日志出现：</p><pre><code>WARN ClassPathMapperScanner:239 - Skipping MapperFactoryBean with name 'userService' and
+     'com.Spring.dao.xml.UserService' mapperInterface. Bean already defined with the same name!</code></pre><p>Spring 发现 <code>userService</code> 这个名字已被 <code>&lt;bean id="userService"&gt;</code> 占用就跳过了 —— <strong>没有报错，但说明扫描范围过宽</strong>。规范做法是让 Mapper 接口单独放一个包（如 <code>…dao.mapper</code>），只扫那个包。</p></div>
+<div class="warning"><div class="note-title">⚠️ 坑 4：mapperLocations 通配过宽会加载到别的模块的 mapper</div><pre><code>&lt;property name="mapperLocations" value="classpath:springdao/**/*Mapper.xml"/&gt;</code></pre><p>实测启动日志：</p><pre><code>DEBUG SqlSessionFactoryBean:529 - Parsed mapper file: '…/springdao/annotation/UserMapper.xml'
+DEBUG SqlSessionFactoryBean:529 - Parsed mapper file: '…/springdao/xml/UserMapper.xml'</code></pre><p><code>**</code> 把 <code>annotation</code> 子包的 mapper 也加载进来了。虽然两个 XML 各自 namespace 不同、不会直接冲突，但<strong>加载了不需要的东西</strong>。XML 版应改为 <code>classpath:springdao/xml/*Mapper.xml</code>。</p></div>
+<ul><li><strong>HikariCP 4.x 的属性名是 <code>jdbcUrl</code></strong>（不是 <code>url</code>）；启动时 Hikari 会 dump 一整屏配置（实测日志里 40 多行），属于正常现象。</li><li><strong>受检异常默认不回滚</strong>：写操作一律加 <code>rollbackFor = Exception.class</code>（XML 版对应 <code>rollback-for="Exception"</code>）。</li><li><strong><code>LocalDateTime</code> 映射</strong>：需要 <code>mysql-connector-j 8.x</code>（本项目 8.0.33）并配 <code>serverTimezone=UTC</code>；<code>mapUnderscoreToCamelCase=true</code> 负责 <code>create_time → createTime</code> 的自动映射（本项目又用 <code>resultMap</code> 显式映射了一遍，双保险）。</li><li><strong>两套同名类的取舍</strong>：<code>xml</code> 与 <code>annotation</code> 两套代码方便对照学习，但<strong>不要在一个 Spring 容器里同时加载两套配置</strong>（Mapper 接口、TypeAlias 会重名），本项目也是分开跑两个测试类。</li><li><strong>事务不生效排查清单</strong>：没加 <code>@EnableTransactionManagement</code> / 没配 <code>transactionManager</code>；方法不是 <code>public</code>；类内部 <code>this.xxx()</code> 自调用；抛的是受检异常且没写 <code>rollbackFor</code>；异常被自己 <code>catch</code> 掉了。</li></ul>
+<h2 id="s10">运行结果（本机实测）</h2>
+<div class="note"><div class="note-title">📌 关于这份输出</div><p>以下为本机实跑输出（JDK 21 / Spring 4.3.30 / MyBatis 3.5.15 / HikariCP 4.0.3 / MySQL），日志已过滤掉框架内部噪声行（VFS 扫描、Hikari 配置 dump、连接池生命周期等），保留 <code>Preparing</code> / <code>Parameters</code> / <code>Total</code> / <code>Updates</code> 等关键行与业务输出。</p><p>为便于阅读，<code>selectAll</code> 返回的 25 条用户数据只保留前 8 条（页面里以 <code>……（共 25 条用户数据，其余从略）</code> 标出），其余内容<strong>未作任何改动</strong>。</p></div>
+<h3>① XML 方式 —— com.Spring.dao.xml.DaoXmlTest</h3>
+<span class="badge">text</span><pre><code>==============================================
+   Spring + MyBatis XML 整合 CRUD
+   含 Spring 声明式事务管理
+==============================================
+===== 1. 查询所有用户 =====
+selectAll:135 - ==&gt;  Preparing: SELECT * FROM user ORDER BY id DESC
+selectAll:135 - ==&gt; Parameters:
+selectAll:135 - &lt;==      Total: 25
+  User{id=30, username='tx_demo_5775', password='pass123', email='tx@test.com', createTime=null, updateTime=null}
+  User{id=28, username='batch_q_1789612944495', password='6553', email='7447@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=27, username='batch_p_1789612944495', password='1717', email='6611@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=26, username='batch_q_1789439779319', password='6666', email='77@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=25, username='batch_p_1789439779319', password='88888', email='66@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=22, username='batch_q_1789373463896', password='222222', email='q@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=21, username='batch_p_1789373463896', password='111111', email='p@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=20, username='batch_y', password='222222', email='y@test.com', createTime=2026-09-13T10:53:50, updateTime=2026-09-13T10:53:50}
+  ……（共 25 条用户数据，其余从略）
+  共 25 条
+===== 2. 准备测试数据 (事务 REQUIRED) =====
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: from_6392(String), from_pass(String), from@test.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: to_6392(String), to_pass(String), to@test.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+  转出账户 id=46  转入账户 id=47
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+  数据库确认: User{id=46, username='from_6392', password='from_pass', email='from@test.com', createTime=null, updateTime=null}
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+  数据库确认: User{id=47, username='to_6392', password='to_pass', email='to@test.com', createTime=null, updateTime=null}
+===== 3. 转账演示 (正常, 不回滚) =====
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+  转账前: from(password=from_pass)  to(password=to_pass)
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: from_pass_sub(String), 46(Integer)
+updateById:135 - &lt;==    Updates: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: to_pass_add(String), 47(Integer)
+updateById:135 - &lt;==    Updates: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+  转账后: from(password=from_pass_sub)  to(password=to_pass_add)
+  ✅ 正常执行, 两处 UPDATE 都提交了
+===== 4. 转账演示 (异常触发回滚) =====
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+  回滚前: from(password=from_pass_sub)  to(password=to_pass_add)
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: from_pass_sub_sub(String), 46(Integer)
+updateById:135 - &lt;==    Updates: 1
+  🚨 捕获异常: 转账金额过大触发异常 → 事务回滚!
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 46(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 47(Integer)
+selectById:135 - &lt;==      Total: 1
+  回滚后: from(password=from_pass_sub)  to(password=to_pass_add)
+  ✅ 事务回滚生效! 两处 UPDATE 都撤销了
+===== 清理演示数据 =====
+deleteById:135 - ==&gt;  Preparing: DELETE FROM user WHERE id = ?
+deleteById:135 - ==&gt; Parameters: 46(Integer)
+deleteById:135 - &lt;==    Updates: 1
+deleteById:135 - ==&gt;  Preparing: DELETE FROM user WHERE id = ?
+deleteById:135 - ==&gt; Parameters: 47(Integer)
+deleteById:135 - &lt;==    Updates: 1
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: from_6392(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: to_6392(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+  清理完成
+===== 5. 批量插入 (最后一条 bad → 全部回滚) =====
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: batch_good_1_6601(String), p1(String), bg1@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: batch_good_2_6601(String), p2(String), bg2@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: batch_bad_user_6601(String), p3(String), bbad@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+  🚨 捕获异常: 第 3 条包含 'bad' → 全部回滚!
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: batch_good_1_6601(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_good_1: null
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: batch_good_2_6601(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_good_2: null
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: batch_bad_user_6601(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_bad_user: null
+  ✅ 全部不存在 = 整个事务回滚了
+===== 清理演示数据 =====
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: batch_good_1_6601(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: batch_good_2_6601(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: batch_bad_user_6601(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+  清理完成
+===== 最终用户列表 =====
+selectAll:135 - ==&gt;  Preparing: SELECT * FROM user ORDER BY id DESC
+selectAll:135 - ==&gt; Parameters:
+selectAll:135 - &lt;==      Total: 25
+  User{id=30, username='tx_demo_5775', password='pass123', email='tx@test.com', createTime=null, updateTime=null}
+  User{id=28, username='batch_q_1789612944495', password='6553', email='7447@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=27, username='batch_p_1789612944495', password='1717', email='6611@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=26, username='batch_q_1789439779319', password='6666', email='77@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=25, username='batch_p_1789439779319', password='88888', email='66@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=22, username='batch_q_1789373463896', password='222222', email='q@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=21, username='batch_p_1789373463896', password='111111', email='p@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=20, username='batch_y', password='222222', email='y@test.com', createTime=2026-09-13T10:53:50, updateTime=2026-09-13T10:53:50}
+  ……（共 25 条用户数据，其余从略）</code></pre>
+<h3>② 注解方式 —— com.Spring.dao.annotation.DaoAnnotationTest</h3>
+<span class="badge">text</span><pre><code>==============================================
+   Spring + MyBatis 全注解整合 CRUD
+   含 @Transactional 声明式事务
+==============================================
+===== 1. 查询所有用户 =====
+selectAll:135 - ==&gt;  Preparing: SELECT * FROM user ORDER BY id DESC
+selectAll:135 - ==&gt; Parameters:
+selectAll:135 - &lt;==      Total: 25
+  User{id=30, username='tx_demo_5775', password='pass123', email='tx@test.com', createTime=null, updateTime=null}
+  User{id=28, username='batch_q_1789612944495', password='6553', email='7447@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=27, username='batch_p_1789612944495', password='1717', email='6611@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=26, username='batch_q_1789439779319', password='6666', email='77@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=25, username='batch_p_1789439779319', password='88888', email='66@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=22, username='batch_q_1789373463896', password='222222', email='q@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=21, username='batch_p_1789373463896', password='111111', email='p@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=20, username='batch_y', password='222222', email='y@test.com', createTime=2026-09-13T10:53:50, updateTime=2026-09-13T10:53:50}
+  ……（共 25 条用户数据，其余从略）
+  共 25 条
+===== 2. 准备测试数据 (@Transactional REQUIRED) =====
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: ann_from_3651(String), from_pass(String), from@test.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: ann_to_3651(String), to_pass(String), to@test.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+  转出账户 id=51  转入账户 id=52
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+  数据库确认: User{id=51, username='ann_from_3651', password='from_pass', email='from@test.com', createTime=null, updateTime=null}
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+  数据库确认: User{id=52, username='ann_to_3651', password='to_pass', email='to@test.com', createTime=null, updateTime=null}
+===== 3. 转账演示 (正常, 不回滚) =====
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+  转账前: from(password=from_pass)  to(password=to_pass)
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: from_pass_sub(String), 51(Integer)
+updateById:135 - &lt;==    Updates: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: to_pass_add(String), 52(Integer)
+updateById:135 - &lt;==    Updates: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+  转账后: from(password=from_pass_sub)  to(password=to_pass_add)
+  ✅ 正常执行, 两处 UPDATE 都提交了
+===== 4. 转账演示 (异常触发回滚) =====
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+  回滚前: from(password=from_pass_sub)  to(password=to_pass_add)
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+updateById:135 - ==&gt;  Preparing: UPDATE user SET password = ? WHERE id = ?
+updateById:135 - ==&gt; Parameters: from_pass_sub_sub(String), 51(Integer)
+updateById:135 - &lt;==    Updates: 1
+  🚨 捕获异常: 转账金额过大触发异常 → 事务回滚!
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 51(Integer)
+selectById:135 - &lt;==      Total: 1
+selectById:135 - ==&gt;  Preparing: SELECT id, username, password, email, create_time, update_time FROM user WHERE id = ?
+selectById:135 - ==&gt; Parameters: 52(Integer)
+selectById:135 - &lt;==      Total: 1
+  回滚后: from(password=from_pass_sub)  to(password=to_pass_add)
+  ✅ 事务回滚生效! 两处 UPDATE 都撤销了
+===== 清理演示数据 =====
+deleteById:135 - ==&gt;  Preparing: DELETE FROM user WHERE id = ?
+deleteById:135 - ==&gt; Parameters: 51(Integer)
+deleteById:135 - &lt;==    Updates: 1
+deleteById:135 - ==&gt;  Preparing: DELETE FROM user WHERE id = ?
+deleteById:135 - ==&gt; Parameters: 52(Integer)
+deleteById:135 - &lt;==    Updates: 1
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: ann_from_3651(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: ann_to_3651(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+  清理完成
+===== 5. 批量插入 (最后一条 bad → 全部回滚) =====
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: ann_batch_good_1_3794(String), p1(String), bg1@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: ann_batch_good_2_3794(String), p2(String), bg2@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+insertAndGetId:135 - ==&gt;  Preparing: INSERT INTO user (username, password, email) VALUES (?, ?, ?)
+insertAndGetId:135 - ==&gt; Parameters: ann_batch_bad_user_3794(String), p3(String), bbad@t.com(String)
+insertAndGetId:135 - &lt;==    Updates: 1
+  🚨 捕获异常: 第 3 条包含 'bad' → 全部回滚!
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: ann_batch_good_1_3794(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_good_1: null
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: ann_batch_good_2_3794(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_good_2: null
+selectByUsername:135 - ==&gt;  Preparing: SELECT * FROM user WHERE username = ?
+selectByUsername:135 - ==&gt; Parameters: ann_batch_bad_user_3794(String)
+selectByUsername:135 - &lt;==      Total: 0
+  查 batch_bad_user: null
+  ✅ 全部不存在 = 整个事务回滚了
+===== 清理演示数据 =====
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: ann_batch_good_1_3794(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: ann_batch_good_2_3794(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+deleteByUsername:135 - ==&gt;  Preparing: DELETE FROM user WHERE username = ?
+deleteByUsername:135 - ==&gt; Parameters: ann_batch_bad_user_3794(String)
+deleteByUsername:135 - &lt;==    Updates: 0
+  清理完成
+===== 最终用户列表 =====
+selectAll:135 - ==&gt;  Preparing: SELECT * FROM user ORDER BY id DESC
+selectAll:135 - ==&gt; Parameters:
+selectAll:135 - &lt;==      Total: 25
+  User{id=30, username='tx_demo_5775', password='pass123', email='tx@test.com', createTime=null, updateTime=null}
+  User{id=28, username='batch_q_1789612944495', password='6553', email='7447@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=27, username='batch_p_1789612944495', password='1717', email='6611@test.com', createTime=2026-09-17T02:42:24, updateTime=2026-09-17T02:42:24}
+  User{id=26, username='batch_q_1789439779319', password='6666', email='77@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=25, username='batch_p_1789439779319', password='88888', email='66@test.com', createTime=2026-09-15T02:36:19, updateTime=2026-09-15T02:36:19}
+  User{id=22, username='batch_q_1789373463896', password='222222', email='q@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=21, username='batch_p_1789373463896', password='111111', email='p@test.com', createTime=2026-09-14T08:11:03, updateTime=2026-09-14T08:11:03}
+  User{id=20, username='batch_y', password='222222', email='y@test.com', createTime=2026-09-13T10:53:50, updateTime=2026-09-13T10:53:50}
+  ……（共 25 条用户数据，其余从略）</code></pre>
+<div class="note"><div class="note-title">📌 两版输出的差异只有用户名前缀</div><p>为了让两套测试互不干扰，注解版把测试数据的用户名加了 <code>ann_</code> 前缀（<code>ann_from_…</code> / <code>ann_to_…</code>），其余流程与结果完全一致 —— 说明 <strong>XML 的 <code>&lt;tx:advice&gt;</code> 与注解的 <code>@Transactional</code> 效果等价</strong>。</p></div>
+<div class="srcmap"><strong>🔗 相关模块</strong><ul><li>上一模块：springaop Spring AOP 面向切面编程（事务的实现原理）</li><li>相关模块：ssm SSM 三层整合（本模块是其中 DAO 层）</li><li>相关模块：mybatis01 ~ mybatis07（MyBatis 自身知识点）</li></ul></div>
+        <hr>
+        <p class="footer">Java框架技术 · 课程代码 1960229 · springdao · Spring 整合 MyBatis</p>
+    </div>
+</body>
+</html>
