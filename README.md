@@ -81,8 +81,8 @@
 | 24 | 第3节 多对多映射_详细版.html | 实验 | — | 多对多映射 |
 | 31 | 专项实验 MyBatis 关联映射综合实战_详细版.html | 专项实验 | — | 学习目标、核心知识点、源码对照、运行结果、注意事项、小结 |
 | 44 | Chapter05Test.java | 代码 | mybatis05 | `com.chapter05`，关联映射测试，8 个测试<br>一对一/多对一/一对多/多对多，各分 XML 与注解两种方式 + testComparison |
-| 51 | Chapter05DeptMapper (1).xml | 映射 | mybatis05 | `com.chapter05.Chapter05DeptMapper`，一对多映射<br>resultMap：deptWithEmpsMap（collection）+ one2manyByXml |
-| 52 | Chapter05EmpMapper.xml | 映射 | mybatis05 | `com.chapter05.Chapter05EmpMapper`，多对一 + 多对多映射<br>resultMap：empWithDeptMap(association)、empWithSkillsMap(collection)<br>语句：one2oneByXml / many2oneByXml / many2manyByXml |
+| 51 | Chapter05DeptMapper（一对多）.xml | 映射 | mybatis05 | `com.chapter05.Chapter05DeptMapper`，一对多映射<br>resultMap：deptWithEmpsMap（collection）+ one2manyByXml |
+| 52 | Chapter05EmpMapper（多对一 + 多对多映射）.xml | 映射 | mybatis05 | `com.chapter05.Chapter05EmpMapper`，多对一 + 多对多映射<br>resultMap：empWithDeptMap(association)、empWithSkillsMap(collection)<br>语句：one2oneByXml / many2oneByXml / many2manyByXml |
 | 65 | chapter05.rar | 压缩包 | — | 第 05 章源码包<br>chapter05mapper（XML+配置）、chapter05Java（接口）、chapter05test（测试） |
 
 ---
@@ -149,7 +149,7 @@
 |------|------|------|------|
 | 17 | ssm SSM三层整合.html | 讲义 | 整合四件套、父子容器、三层代码对照、@Transactional、易错点、异常速查 |
 | 58 | pom-SSM整合版.xml | 配置 | SSM 整合版 Maven 依赖<br>Spring 4.3.30 + MyBatis 3.5.13 + mybatis-spring + mybatis-plus + druid + HikariCP |
-| 67 | SpringSpringMVCMybatis (1).rar | 压缩包 | SSM 项目完整包（40 MB）<br>含 target 编译产物、src、.git、sql、实训资料.md、项目课程设计报告.html |
+| 67 | SpringSpringMVCMybatis.rar | 压缩包 | SSM 项目完整包（40 MB）<br>含 target 编译产物、src、.git、sql、实训资料.md、项目课程设计报告.html |
 
 ---
 
